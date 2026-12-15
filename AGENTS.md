@@ -15,7 +15,7 @@ description: Core asset pipeline rules, 8-digit troop naming convention, glTF2 m
 - **One Single Optimized `.glb` (`models/<slug>/<slug>.glb`)**:
   - Tracked via **Git LFS** (`.gitattributes`: `*.glb filter=lfs diff=lfs merge=lfs -text`).
   - Contains `1` shared skeleton (`Armature`, `28` Mixamo bones), `1` shared `Material_0` with embedded `2048×2048` WebP PBR maps (`EXT_texture_webp`), `3` exclusive skinned LODs (`LOD0_High`, `LOD1_Medium`, `LOD2_Low` with strictly decreasing triangle counts `high > medium > low > 0`), and `17` PascalCase clips (`Idle_1..3`, `Move_1..2`, `Attack_1..3`, `Skill_1..3`, `Hit_1..3`, `Death_1..3`).
-  - Never commit raw 185 MB per-clip Meshy downloads into git; pack them locally with `pnpm pack:model` (`scripts/pack-model.mjs` + `scripts/pack-glb.py`) and keep `models/manifest.json` synced via `pnpm build:manifest`.
+  - Never commit raw 185 MB per-clip Meshy downloads into git; pack them locally with `pnpm pack:model` (`scripts/pack-model.mjs` using `@gltf-transform` + `meshoptimizer` + `sharp`, zero Blender required) and keep `models/manifest.json` synced via `pnpm build:manifest`.
 
 ## 3. Showcase Code & Quality Gate
 

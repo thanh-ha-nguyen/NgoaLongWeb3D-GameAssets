@@ -63,7 +63,7 @@ Before calling any paid `meshy_meshy` MCP tool, check `get_balance` and obtain e
      ```bash
      pnpm pack:model -- --slug <slug> --input-dir <raw-dir> --ref-png <step1-png> --name-vi "<vi>" --name-en "<en>"
      ```
-   - This runs headless Blender (`scripts/pack-glb.py`), validates all 3 exclusive LODs + 17 PascalCase clips + 28 bones (`pnpm validate:models`), and updates `models/manifest.json`.
+   - This runs the pure-Node packer (`@gltf-transform` + `meshoptimizer` + `sharp`, zero Blender required), validates all 3 exclusive LODs + 17 PascalCase clips + 28 bones (`pnpm validate:models`), and updates `models/manifest.json`.
 6. **Human Approval Gate #2 (Local Live Preview)**:
    - Start `pnpm dev` and share the live `http://localhost:.../?model=<slug>` preview URL (model dropdown, 3-LOD switcher, `6×3` animation controls, `T-Pose`, `Replay`, `Skeleton`, `Wireframe`, `BG`, `OrbitControls`). Wait for local approval before pushing.
 
