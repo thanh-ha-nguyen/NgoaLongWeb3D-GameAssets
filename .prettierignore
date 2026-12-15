@@ -1,0 +1,4 @@
+dist
+node_modules
+models/**/*.glb
+models/**/*.png

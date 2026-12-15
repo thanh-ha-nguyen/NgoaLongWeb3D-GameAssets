@@ -1,0 +1,45 @@
+# NgoaLongWeb3D — Game Assets
+
+Packed multi-LOD 3D character `.glb` asset repository and GitHub Pages human preview showcase for [NgoaLongWeb3D](https://github.com/thanh-ha-nguyen/NgoaLongWeb3D).
+
+## 8-Digit Troop Code Convention (`<TT><LL><NNNN>`)
+
+Each character lives under `models/<slug>/` where `<slug>` is an 8-digit code:
+
+| Digits           | Meaning                 | Values                                                                                     |
+| :--------------- | :---------------------- | :----------------------------------------------------------------------------------------- |
+| **1–2 (`TT`)**   | Troop Type              | `01` Infantry, `02` Archers, `03` Cavalry, `04` Spearman, `05` Strategist (`06+` reserved) |
+| **3–4 (`LL`)**   | Troop Level             | `01` – `99`                                                                                |
+| **5–8 (`NNNN`)** | Auto-Increment Troop ID | `0001` – `9999`                                                                            |
+
+Example: `05070001` = Strategist (`05`), Level `7` (`07`), ID `0001` — **Cửu U Pháp Tôn** (_Nine-Nether Archmage_).
+
+## Packed `.glb` Contract
+
+- **Storage**: `*.glb` binaries are tracked via **Git LFS** (`.gitattributes`).
+- **3 Exclusive Skinned LODs** sharing `Armature` (`28` Mixamo bones) and 1 shared `2048×2048` WebP PBR material (`EXT_texture_webp`):
+  - `LOD0_High` (`~20,000` tris)
+  - `LOD1_Medium` (`~9,000` tris)
+  - `LOD2_Low` (`~3,600` tris)
+- **Embedded Animation Clips** (PascalCase matching `NgoaLongWeb3D` runtime):
+  - `Idle_1`, `Idle_2`, `Idle_3`
+  - `Move_1`, `Move_2`
+  - `Attack_1`, `Attack_2`, `Attack_3`
+  - `Skill_1`, `Skill_2`, `Skill_3`
+  - `Hit_1`, `Hit_2`, `Hit_3`
+  - `Death_1`, `Death_2`, `Death_3`
+
+## Local Workflow & Commands
+
+```bash
+pnpm install
+pnpm dev              # Live preview showcase with model dropdown & LOD/clip controls
+pnpm pack:model ...   # Pack raw Meshy GLBs into models/<slug>/<slug>.glb & update manifest.json
+pnpm build:manifest   # Rebuild models/manifest.json
+pnpm check            # Typecheck + oxlint + prettier + glTF2 manifest/contract validation
+```
+
+## Preview Checkpoints & Releases
+
+- **PR Preview**: Opening/updating a PR deploys an isolated preview to `https://thanh-ha-nguyen.github.io/NgoaLongWeb3D-GameAssets/pr/<PR#>/` (automatically cleaned up when the PR closes).
+- **Main Catalog / Release**: Merging to `main` publishes the root showcase at `https://thanh-ha-nguyen.github.io/NgoaLongWeb3D-GameAssets/` and makes the packed `.glb` live for `NgoaLongWeb3D`'s `pnpm pull:assets` deployment step.
