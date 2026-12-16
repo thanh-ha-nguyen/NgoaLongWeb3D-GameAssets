@@ -9,7 +9,7 @@
     "nameEn": "Flame Guardian",
     "titleVi": "Bộ Binh · Cấp 5",
     "titleEn": "Infantry · Lv. 5",
-    "fileSizeBytes": 4188604,
+    "fileSizeBytes": 4415968,
     "boneCount": 28,
     "lods": {
       "high": {
@@ -55,7 +55,7 @@
     "nameEn": "Nether Prison Guard",
     "titleVi": "Bộ Binh · Cấp 6",
     "titleEn": "Infantry · Lv. 6",
-    "fileSizeBytes": 3774672,
+    "fileSizeBytes": 4240504,
     "boneCount": 28,
     "lods": {
       "high": {
@@ -101,7 +101,7 @@
     "nameEn": "Gale-Cleaver Vanguard",
     "titleVi": "Bộ Binh · Cấp 6",
     "titleEn": "Infantry · Lv. 6",
-    "fileSizeBytes": 4083368,
+    "fileSizeBytes": 4360768,
     "boneCount": 28,
     "lods": {
       "high": {
@@ -147,7 +147,7 @@
     "nameEn": "Frostplate Juggernaut",
     "titleVi": "Bộ Binh · Cấp 6",
     "titleEn": "Infantry · Lv. 6",
-    "fileSizeBytes": 4223704,
+    "fileSizeBytes": 4793756,
     "boneCount": 28,
     "lods": {
       "high": {
@@ -193,7 +193,7 @@
     "nameEn": "Frosthammer Paladin",
     "titleVi": "Bộ Binh · Cấp 6",
     "titleEn": "Infantry · Lv. 6",
-    "fileSizeBytes": 4392220,
+    "fileSizeBytes": 4710796,
     "boneCount": 28,
     "lods": {
       "high": {

@@ -17,7 +17,7 @@ Example: `05070001` = Strategist (`05`), Level `7` (`07`), ID `0001` — **Cửu
 ## Packed `.glb` Contract
 
 - **Storage**: `*.glb` binaries are tracked via **Git LFS** (`.gitattributes`).
-- **3 Exclusive Skinned LODs** sharing `Armature` (`28` Mixamo bones) and 1 shared `2048×2048` WebP PBR material (`EXT_texture_webp`):
+- **3 Exclusive Skinned LODs** sharing `Armature` (`28` Mixamo bones), 1 shared `2048×2048` WebP PBR material (`EXT_texture_webp`), and optional rigid bone-attached weapon/shield meshes (`Weapon_RightHand`, `Weapon_LeftHand`, `Shield_LeftHand` with `1024×1024` WebP PBR maps):
   - `LOD0_High` (`~20,000` tris)
   - `LOD1_Medium` (`~9,000` tris)
   - `LOD2_Low` (`~3,600` tris)
@@ -35,6 +35,7 @@ Example: `05070001` = Strategist (`05`), Level `7` (`07`), ID `0001` — **Cửu
 pnpm install
 pnpm dev              # Live preview showcase with model dropdown & LOD/clip controls
 pnpm pack:model ...   # Pack raw Meshy GLBs into models/<slug>/<slug>.glb & update manifest.json
+pnpm attach:weapon ... # Attach normalized weapon/shield GLBs to hand/forearm bones
 pnpm build:manifest   # Rebuild models/manifest.json
 pnpm check            # Typecheck + oxlint + prettier + glTF2 manifest/contract validation
 ```

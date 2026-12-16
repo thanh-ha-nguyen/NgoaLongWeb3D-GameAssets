@@ -16,6 +16,21 @@ import {
   type LodTier,
   type MeshStats,
 } from './assetCatalog.ts'
+import {
+  applyHandCurlRig,
+  createHandCurlRig,
+  disposeHandCurlRig,
+  type HandCurlState,
+  type HandSide,
+} from './handCurlTuner.ts'
+import {
+  applyPropTransformDelta,
+  collectBasePropTransforms,
+  syncPropAxesHelper,
+  type PropBaseTransform,
+  type PropTransformDelta,
+  type TunablePropName,
+} from './propTuner.ts'
 
 export interface PackedGlbCharacterProps {
   glbUrl: string
@@ -25,9 +40,18 @@ export interface PackedGlbCharacterProps {
   paused?: boolean
   wireframe?: boolean
   showSkeleton?: boolean
+  propDeltas?: Readonly<Partial<Record<TunablePropName, PropTransformDelta>>>
+  activeTunedProp?: TunablePropName | null
+  showPropAxes?: boolean
+  handCurl?: HandCurlState | null
   onStatsReady?: (stats: MeshStats) => void
   onLodStatsReady?: (statsByLod: Readonly<Record<LodTier, MeshStats>>) => void
   onClipListReady?: (clipNames: readonly string[]) => void
+  onBasePropsReady?: (baseProps: ReadonlyMap<TunablePropName, PropBaseTransform>) => void
+  onHandCurlBaseReady?: (
+    baseCurl: HandCurlState,
+    hasSide: Readonly<Record<HandSide, boolean>>,
+  ) => void
 }
 
 export function PackedGlbCharacter({
@@ -38,15 +62,35 @@ export function PackedGlbCharacter({
   paused = false,
   wireframe = false,
   showSkeleton = false,
+  propDeltas,
+  activeTunedProp = null,
+  showPropAxes = false,
+  handCurl = null,
   onStatsReady,
   onLodStatsReady,
   onClipListReady,
+  onBasePropsReady,
+  onHandCurlBaseReady,
 }: PackedGlbCharacterProps) {
   const packedGltf = useGLTF(glbUrl)
 
   const prepared = useMemo(() => prepareLoadedGlbScene(packedGltf.scene, 1.85), [packedGltf.scene])
 
   const lodStatsMap = useMemo(() => collectLodStats(prepared.clonedRoot), [prepared.clonedRoot])
+
+  const basePropMap = useMemo(
+    () => collectBasePropTransforms(prepared.clonedRoot),
+    [prepared.clonedRoot],
+  )
+
+  const handCurlRig = useMemo(
+    () =>
+      createHandCurlRig(
+        prepared.clonedRoot,
+        packedGltf.userData as Record<string, unknown> | undefined,
+      ),
+    [prepared.clonedRoot, packedGltf.userData],
+  )
 
   const clipByName = useMemo(() => {
     const map = new Map<string, THREE.AnimationClip>()
@@ -76,6 +120,32 @@ export function PackedGlbCharacter({
   useEffect(() => {
     onLodStatsReady?.(lodStatsMap)
   }, [lodStatsMap, onLodStatsReady])
+
+  useEffect(() => {
+    onBasePropsReady?.(basePropMap)
+  }, [basePropMap, onBasePropsReady])
+
+  useEffect(() => {
+    onHandCurlBaseReady?.(handCurlRig.baseCurl, handCurlRig.hasSide)
+  }, [handCurlRig, onHandCurlBaseReady])
+
+  useEffect(() => {
+    applyHandCurlRig(handCurlRig, handCurl ?? handCurlRig.baseCurl)
+  }, [handCurlRig, handCurl])
+
+  useEffect(() => {
+    return () => {
+      disposeHandCurlRig(handCurlRig)
+    }
+  }, [handCurlRig])
+
+  useEffect(() => {
+    applyPropTransformDelta(prepared.clonedRoot, basePropMap, propDeltas ?? {})
+  }, [prepared.clonedRoot, basePropMap, propDeltas])
+
+  useEffect(() => {
+    return syncPropAxesHelper(prepared.clonedRoot, activeTunedProp, showPropAxes)
+  }, [prepared.clonedRoot, activeTunedProp, showPropAxes])
 
   useEffect(() => {
     onClipListReady?.(Array.from(clipByName.keys()))

@@ -4,9 +4,15 @@ import { fileURLToPath } from 'node:url'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { dedup, prune, simplify, textureCompress, weld } from '@gltf-transform/functions'
-import { MeshoptSimplifier } from 'meshoptimizer'
+import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
 import { inspectGlbFile, rebuildManifest, TROOP_TYPE_LABELS } from './build-manifest.mjs'
+import {
+  attachWeaponToDocument,
+  curlHandFistOnly,
+  finalizeMergedGlbDoc,
+  parseAttachmentSpecsFromFlags,
+} from './weapon-attachment.mjs'
 
 const SCRIPTS_DIR = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(SCRIPTS_DIR, '..')
@@ -300,8 +306,22 @@ async function main() {
     return { name: clip.name, fullPath }
   })
 
+  const attachmentSpecs = parseAttachmentSpecsFromFlags(flags)
+  for (const s of attachmentSpecs) {
+    const resolved = path.resolve(s.glbPath)
+    if (!existsSync(resolved)) {
+      throw new Error(`Missing ${s.slot} attachment GLB: ${resolved}`)
+    }
+    s.glbPath = resolved
+  }
+
+  await MeshoptDecoder.ready
+  await MeshoptEncoder.ready
   await MeshoptSimplifier.ready
-  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
+    'meshopt.decoder': MeshoptDecoder,
+    'meshopt.encoder': MeshoptEncoder,
+  })
 
   console.log(
     `Packing ${slug} (${nameVi} / ${nameEn}) with pure-Node gltf-transform + meshoptimizer...`,
@@ -376,6 +396,26 @@ async function main() {
     prune(),
   )
 
+  const attachmentRecords = []
+  for (const spec of attachmentSpecs) {
+    const rec = await attachWeaponToDocument(baseDoc, io, spec)
+    attachmentRecords.push(rec)
+    console.log(
+      `Attached ${rec.nodeName} -> ${rec.bone} (${rec.preset}) at mount=${JSON.stringify(rec.mountPoint)}`,
+    )
+  }
+  if (flags.get('curl-right-fist') === 'true' && !flags.get('right-hand-glb')) {
+    const res = curlHandFistOnly(baseDoc, 'right')
+    console.log(`Curled standalone right fist: [${res.curledSummary}]`)
+  }
+  if (flags.get('curl-left-fist') === 'true' && !flags.get('left-hand-glb')) {
+    const res = curlHandFistOnly(baseDoc, 'left')
+    console.log(`Curled standalone left fist: [${res.curledSummary}]`)
+  }
+  if (attachmentRecords.length > 0) {
+    await finalizeMergedGlbDoc(baseDoc)
+  }
+
   const modelDir = path.join(outRoot, 'models', slug)
   mkdirSync(modelDir, { recursive: true })
   const outGlb = path.join(modelDir, `${slug}.glb`)
@@ -402,6 +442,19 @@ async function main() {
     boneCount: inspected.jointCount,
     lods: inspected.lods,
     clips: inspected.clips,
+    ...(attachmentRecords.length > 0
+      ? {
+          attachments: attachmentRecords.map((rec) => ({
+            nodeName: rec.nodeName,
+            bone: rec.bone,
+            preset: rec.preset,
+            curlFist: rec.curlFist,
+            offset: rec.offset,
+            rotDeg: rec.rotDeg,
+            scale: rec.scale,
+          })),
+        }
+      : {}),
   }
   writeFileSync(path.join(modelDir, 'meta.json'), `${JSON.stringify(metaJson, null, 2)}\n`, 'utf8')
 

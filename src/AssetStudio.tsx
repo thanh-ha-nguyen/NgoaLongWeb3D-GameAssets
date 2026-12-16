@@ -10,6 +10,14 @@ import {
   type ComponentRef,
 } from 'react'
 import { PackedGlbCharacter } from './PackedGlbCharacter.tsx'
+import { PropTunerPanel } from './PropTunerPanel.tsx'
+import { DEFAULT_HAND_CURL, type HandCurlState, type HandSide } from './handCurlTuner.ts'
+import {
+  DEFAULT_PROP_DELTA,
+  type PropBaseTransform,
+  type PropTransformDelta,
+  type TunablePropName,
+} from './propTuner.ts'
 import {
   ASSET_CLIP_BY_ID,
   ASSET_CLIP_CATALOG,
@@ -141,6 +149,21 @@ export function AssetStudio() {
   const [activeStats, setActiveStats] = useState<MeshStats | null>(null)
   const [lodStatsMap, setLodStatsMap] = useState<Readonly<Record<LodTier, MeshStats>> | null>(null)
   const [availableClips, setAvailableClips] = useState<readonly string[]>([])
+  const [basePropMap, setBasePropMap] = useState<ReadonlyMap<TunablePropName, PropBaseTransform>>(
+    () => new Map(),
+  )
+  const [tunerOpen, setTunerOpen] = useState<boolean>(true)
+  const [selectedPropOverride, setSelectedPropOverride] = useState<TunablePropName | null>(null)
+  const [showPropAxes, setShowPropAxes] = useState<boolean>(true)
+  const [propDeltasByModel, setPropDeltasByModel] = useState<
+    Record<string, Partial<Record<TunablePropName, PropTransformDelta>>>
+  >({})
+  const [baseHandCurl, setBaseHandCurl] = useState<HandCurlState>(DEFAULT_HAND_CURL)
+  const [hasHandSide, setHasHandSide] = useState<Readonly<Record<HandSide, boolean>>>({
+    left: false,
+    right: false,
+  })
+  const [handCurlByModel, setHandCurlByModel] = useState<Record<string, HandCurlState>>({})
 
   useEffect(() => {
     let cancelled = false
@@ -192,11 +215,26 @@ export function AssetStudio() {
     (names: readonly string[]) => setAvailableClips(names),
     [],
   )
+  const handleBasePropsReady = useCallback(
+    (baseProps: ReadonlyMap<TunablePropName, PropBaseTransform>) => setBasePropMap(baseProps),
+    [],
+  )
+  const handleHandCurlBaseReady = useCallback(
+    (nextBaseCurl: HandCurlState, nextHasSide: Readonly<Record<HandSide, boolean>>) => {
+      setBaseHandCurl(nextBaseCurl)
+      setHasHandSide(nextHasSide)
+    },
+    [],
+  )
 
   const handleSelectModel = (id: string) => {
     setSelectedModelId(id)
     setActiveStats(null)
     setLodStatsMap(null)
+    setBasePropMap(new Map())
+    setSelectedPropOverride(null)
+    setBaseHandCurl(DEFAULT_HAND_CURL)
+    setHasHandSide({ left: false, right: false })
     setClip('Idle_1')
     setPaused(false)
     setReplayToken((t) => t + 1)
@@ -211,6 +249,64 @@ export function AssetStudio() {
     setClip(id)
     setPaused(false)
     setReplayToken((t) => t + 1)
+  }
+
+  const availablePropNames = useMemo(() => Array.from(basePropMap.keys()), [basePropMap])
+  const activePropName = useMemo<TunablePropName | null>(() => {
+    if (selectedPropOverride && basePropMap.has(selectedPropOverride)) {
+      return selectedPropOverride
+    }
+    if (basePropMap.has('Shield_LeftHand')) {
+      return 'Shield_LeftHand'
+    }
+    return availablePropNames[0] ?? null
+  }, [availablePropNames, basePropMap, selectedPropOverride])
+
+  const activeModelId = selectedEntry?.id ?? ''
+  const activeModelDeltas = useMemo(
+    () => (activeModelId ? (propDeltasByModel[activeModelId] ?? {}) : {}),
+    [activeModelId, propDeltasByModel],
+  )
+  const activeHandCurl = useMemo(
+    () => (activeModelId ? (handCurlByModel[activeModelId] ?? baseHandCurl) : baseHandCurl),
+    [activeModelId, handCurlByModel, baseHandCurl],
+  )
+  const canShowTuner = availablePropNames.length > 0 || hasHandSide.left || hasHandSide.right
+
+  const handlePropDeltaChange = (next: PropTransformDelta) => {
+    if (!activeModelId || !activePropName) return
+    setPropDeltasByModel((prev) => ({
+      ...prev,
+      [activeModelId]: {
+        ...(prev[activeModelId] ?? {}),
+        [activePropName]: next,
+      },
+    }))
+  }
+
+  const handleHandCurlChange = (next: HandCurlState) => {
+    if (!activeModelId) return
+    setHandCurlByModel((prev) => ({
+      ...prev,
+      [activeModelId]: next,
+    }))
+  }
+
+  const handleResetTuner = () => {
+    if (!activeModelId) return
+    if (activePropName) {
+      setPropDeltasByModel((prev) => ({
+        ...prev,
+        [activeModelId]: {
+          ...(prev[activeModelId] ?? {}),
+          [activePropName]: DEFAULT_PROP_DELTA,
+        },
+      }))
+    }
+    setHandCurlByModel((prev) => ({
+      ...prev,
+      [activeModelId]: baseHandCurl,
+    }))
   }
 
   const isTransparentCheckers = bg === 'transparent'
@@ -261,9 +357,15 @@ export function AssetStudio() {
               paused={paused}
               wireframe={wireframe}
               showSkeleton={skeleton}
+              propDeltas={activeModelDeltas}
+              activeTunedProp={tunerOpen ? activePropName : null}
+              showPropAxes={tunerOpen && showPropAxes}
+              handCurl={activeHandCurl}
               onStatsReady={handleStatsReady}
               onLodStatsReady={handleLodStatsReady}
               onClipListReady={handleClipListReady}
+              onBasePropsReady={handleBasePropsReady}
+              onHandCurlBaseReady={handleHandCurlBaseReady}
             />
           ) : null}
         </Suspense>
@@ -493,6 +595,24 @@ export function AssetStudio() {
             >
               BG: {bg}
             </button>
+            {canShowTuner ? (
+              <button
+                type="button"
+                onClick={() => setTunerOpen((open) => !open)}
+                style={{
+                  border: '1px solid rgba(255,255,255,0.18)',
+                  borderRadius: '6px',
+                  padding: '4px 10px',
+                  cursor: 'pointer',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  background: tunerOpen ? '#f3be4e' : 'rgba(255,255,255,0.08)',
+                  color: tunerOpen ? '#1b1407' : '#eef2f9',
+                }}
+              >
+                Prop Tuner
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -726,6 +846,31 @@ export function AssetStudio() {
           </div>
         ) : null}
       </div>
+
+      {/* Right Prop Tuner Panel */}
+      {tunerOpen && selectedEntry && canShowTuner ? (
+        <PropTunerPanel
+          modelId={selectedEntry.id}
+          propNames={availablePropNames}
+          activePropName={activePropName}
+          baseTransform={activePropName ? (basePropMap.get(activePropName) ?? null) : null}
+          delta={
+            activePropName
+              ? (activeModelDeltas[activePropName] ?? DEFAULT_PROP_DELTA)
+              : DEFAULT_PROP_DELTA
+          }
+          showAxes={showPropAxes}
+          handCurl={activeHandCurl}
+          baseHandCurl={baseHandCurl}
+          hasHandSide={hasHandSide}
+          onSelectProp={(name) => setSelectedPropOverride(name)}
+          onChangeDelta={handlePropDeltaChange}
+          onChangeHandCurl={handleHandCurlChange}
+          onReset={handleResetTuner}
+          onToggleAxes={() => setShowPropAxes((v) => !v)}
+          onClose={() => setTunerOpen(false)}
+        />
+      ) : null}
 
       {/* Bottom Live Telemetry Bar */}
       <div
