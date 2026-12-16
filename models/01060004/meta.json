@@ -6,7 +6,7 @@
   "nameEn": "Nether Prison Guard",
   "titleVi": "Bộ Binh · Cấp 6",
   "titleEn": "Infantry · Lv. 6",
-  "credits": 81,
+  "credits": 121,
   "boneCount": 28,
   "lods": {
     "high": {
@@ -40,5 +40,30 @@
     "Death_1",
     "Death_2",
     "Death_3"
+  ],
+  "attachments": [
+    {
+      "nodeName": "Weapon_RightHand",
+      "bone": "mixamorig:RightHand",
+      "preset": "melee-1h-right",
+      "curlFist": true,
+      "offset": [0, 0, 0],
+      "rotDeg": [0, 0, 0],
+      "scale": 1
+    },
+    {
+      "nodeName": "Shield_LeftHand",
+      "bone": "mixamorig:LeftHand",
+      "preset": "shield-left",
+      "curlFist": true,
+      "offset": [0, 0, 0],
+      "rotDeg": [0, 0, 180],
+      "scale": 1.31,
+      "localTRS": {
+        "translation": [-0.011663, 0.105832, -0.068686],
+        "rotation": [0.51652, -0.526843, -0.104721, 0.666841],
+        "scale": [1.31, 1.31, 1.31]
+      }
+    }
   ]
 }
