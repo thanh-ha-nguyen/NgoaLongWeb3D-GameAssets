@@ -208,14 +208,15 @@ export function prepareLoadedGlbScene(
   })
 
   wrapper.updateMatrixWorld(true)
-  const rawBox = new THREE.Box3().setFromObject(cloned)
+  const boundsTarget = cloned.getObjectByName(LOD_MESH_NAMES.high) ?? cloned
+  const rawBox = new THREE.Box3().setFromObject(boundsTarget)
   const rawSize = new THREE.Vector3()
   rawBox.getSize(rawSize)
   const scale = rawSize.y > 0.001 ? targetHeightMeters / rawSize.y : 1
   cloned.scale.multiplyScalar(scale)
 
   wrapper.updateMatrixWorld(true)
-  const scaledBox = new THREE.Box3().setFromObject(cloned)
+  const scaledBox = new THREE.Box3().setFromObject(boundsTarget)
   const scaledCenter = new THREE.Vector3()
   scaledBox.getCenter(scaledCenter)
   cloned.position.x -= scaledCenter.x

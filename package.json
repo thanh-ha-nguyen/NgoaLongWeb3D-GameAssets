@@ -9,6 +9,7 @@
     "build:manifest": "node scripts/build-manifest.mjs",
     "validate:models": "node scripts/build-manifest.mjs --check",
     "pack:model": "node scripts/pack-model.mjs",
+    "attach:weapon": "node scripts/attach-weapon.mjs",
     "build": "node scripts/build-manifest.mjs && tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "lint": "oxlint --deny-warnings",

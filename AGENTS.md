@@ -14,8 +14,8 @@ description: Core asset pipeline rules, 8-digit troop naming convention, glTF2 m
 - **8-Digit Troop Code (`<TT><LL><NNNN>`)**: Every character folder under `models/` and `.glb` filename uses 8 digits (`01` Infantry, `02` Archers, `03` Cavalry, `04` Spearman, `05` Strategist; `LL` = `01..99` level; `NNNN` = `0001..9999` auto-increment ID, e.g. `05070001`).
 - **One Single Optimized `.glb` (`models/<slug>/<slug>.glb`)**:
   - Tracked via **Git LFS** (`.gitattributes`: `*.glb filter=lfs diff=lfs merge=lfs -text`).
-  - Contains `1` shared skeleton (`Armature`, `28` Mixamo bones), `1` shared `Material_0` with embedded `2048×2048` WebP PBR maps (`EXT_texture_webp`), `3` exclusive skinned LODs (`LOD0_High`, `LOD1_Medium`, `LOD2_Low` with strictly decreasing triangle counts `high > medium > low > 0`), and `17` PascalCase clips (`Idle_1..3`, `Move_1..2`, `Attack_1..3`, `Skill_1..3`, `Hit_1..3`, `Death_1..3`).
-  - Never commit raw 185 MB per-clip Meshy downloads into git; pack them locally with `pnpm pack:model` (`scripts/pack-model.mjs` using `@gltf-transform` + `meshoptimizer` + `sharp`, zero Blender required) and keep `models/manifest.json` synced via `pnpm build:manifest`.
+  - Contains `1` shared skeleton (`Armature`, `28` Mixamo bones), `1` shared `Material_0` with embedded `2048×2048` WebP PBR maps (`EXT_texture_webp`), `3` exclusive skinned LODs (`LOD0_High`, `LOD1_Medium`, `LOD2_Low` with strictly decreasing triangle counts `high > medium > low > 0`), and `17` PascalCase clips (`Idle_1..3`, `Move_1..2`, `Attack_1..3`, `Skill_1..3`, `Hit_1..3`, `Death_1..3`), plus optional rigid bone-attached weapon/shield child nodes (`Weapon_RightHand`, `Weapon_LeftHand`, `Shield_LeftHand` with `1024×1024` WebP PBR maps).
+  - Never commit raw 185 MB per-clip Meshy downloads into git; pack them locally with `pnpm pack:model` (`scripts/pack-model.mjs` using `@gltf-transform` + `meshoptimizer` + `sharp`, zero Blender required), attach standalone weapons/shields with `pnpm attach:weapon` (`scripts/attach-weapon.mjs`), and keep `models/manifest.json` synced via `pnpm build:manifest`.
 
 ## 3. Showcase Code & Quality Gate
 
