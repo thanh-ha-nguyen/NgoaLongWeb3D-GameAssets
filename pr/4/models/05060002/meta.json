@@ -1,0 +1,44 @@
+{
+  "id": "05060002",
+  "troopType": "05",
+  "troopLevel": 6,
+  "nameVi": "Hắc Sơn Liệm",
+  "nameEn": "Blackpeak Shroud",
+  "titleVi": "Mưu Sĩ · Cấp 6",
+  "titleEn": "Strategist · Lv. 6",
+  "credits": 81,
+  "boneCount": 28,
+  "lods": {
+    "high": {
+      "vertices": 15784,
+      "triangles": 20000
+    },
+    "medium": {
+      "vertices": 8233,
+      "triangles": 9000
+    },
+    "low": {
+      "vertices": 4110,
+      "triangles": 3600
+    }
+  },
+  "clips": [
+    "Idle_1",
+    "Idle_2",
+    "Idle_3",
+    "Move_1",
+    "Move_2",
+    "Attack_1",
+    "Attack_2",
+    "Attack_3",
+    "Skill_1",
+    "Skill_2",
+    "Skill_3",
+    "Hit_1",
+    "Hit_2",
+    "Hit_3",
+    "Death_1",
+    "Death_2",
+    "Death_3"
+  ]
+}
