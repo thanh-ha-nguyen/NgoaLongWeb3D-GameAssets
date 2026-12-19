@@ -42,7 +42,7 @@ function printUsage() {
       'Options:',
       '  --right-hand-glb <path>         Weapon GLB for right hand',
       `  --right-hand-preset <name>      ${Object.keys(WEAPON_PRESETS).join(' | ')} (default: melee-1h-right)`,
-      '  --right-hand-normalize <mode>   Pure-Node normalization: vertical | shield | t-mace',
+      '  --right-hand-normalize <mode>   Pure-Node normalization: vertical | shield | t-mace | plume',
       '  --right-hand-height <m>         Target normalized height in meters',
       '  --right-hand-grip-frac <0..1>   Grip Y fraction along vertical shaft (default: 0.2)',
       '  --right-hand-offset <x,y,z>     World-space offset override (meters)',
@@ -53,6 +53,15 @@ function printUsage() {
       '  --left-hand-preset <name>       Preset name (default: shield-left)',
       '  --left-hand-normalize <mode>    Pure-Node normalization: vertical | shield | t-mace',
       '  --left-hand-height <m>          Target normalized height in meters',
+      '  --head-glb <path>               Detached head prop GLB (e.g. Dynamic_HelmetPlume)',
+      '  --head-preset <name>            Preset name (default: head-plume)',
+      '  --head-normalize <mode>         Pure-Node normalization: plume | vertical | shield | t-mace',
+      '  --head-height <m>               Target normalized height in meters (default: 0.90)',
+      '  --head-grip-frac <0..1>         Crown anchor fraction from top (default: 0.14)',
+      '  --back-glb <path>               Detached back/spine prop GLB (e.g. Dynamic_BackProp)',
+      '  --back-preset <name>            Preset name (default: back-prop)',
+      '  --back-normalize <mode>         Pure-Node normalization: vertical | shield | t-mace | plume',
+      '  --back-height <m>               Target normalized height in meters',
       '  --left-hand-grip-frac <0..1>    Grip Y fraction along vertical shaft',
       '  --left-hand-offset <x,y,z>      World-space offset override (meters)',
       '  --left-hand-rot <rx,ry,rz>      Local Euler XYZ rotation adjustment (degrees)',
@@ -95,7 +104,12 @@ async function main() {
     : applyTrsPayload?.handCurl?.right
   const hasLeftCurl = typeof leftCurlVal === 'number' && Number.isFinite(leftCurlVal)
   const hasRightCurl = typeof rightCurlVal === 'number' && Number.isFinite(rightCurlVal)
-  const hasApplyTrs = Boolean(applyTrsPayload?.nodeName && applyTrsPayload?.localTRS)
+  const trsItems = Array.isArray(applyTrsPayload?.props)
+    ? applyTrsPayload.props.filter((item) => item?.nodeName && item?.localTRS)
+    : applyTrsPayload?.nodeName && applyTrsPayload?.localTRS
+      ? [applyTrsPayload]
+      : []
+  const hasApplyTrs = trsItems.length > 0
 
   if (!slug && !rawGlbFlag) {
     printUsage()
@@ -128,7 +142,7 @@ async function main() {
     !hasRightCurl
   ) {
     console.error(
-      'Provide --right-hand-glb, --left-hand-glb, --apply-trs-json, --*-hand-curl, or --curl-*-fist.',
+      'Provide --right-hand-glb, --left-hand-glb, --head-glb, --back-glb, --apply-trs-json, --*-hand-curl, or --curl-*-fist.',
     )
     printUsage()
     process.exit(1)
@@ -171,12 +185,15 @@ async function main() {
     console.log(`Curled standalone left fist: [${res.curledSummary}]`)
   }
 
-  let trsRecord = null
+  const trsRecords = []
   if (hasApplyTrs) {
-    trsRecord = applyLocalTrsToNode(doc, applyTrsPayload)
-    console.log(
-      `Applied localTRS to ${trsRecord.nodeName}: T=${JSON.stringify(trsRecord.translation)} R=${JSON.stringify(trsRecord.rotation.map((v) => Number(v.toFixed(6))))} S=${JSON.stringify(trsRecord.scale)}`,
-    )
+    for (const item of trsItems) {
+      const trsRecord = applyLocalTrsToNode(doc, item)
+      trsRecords.push(trsRecord)
+      console.log(
+        `Applied localTRS to ${trsRecord.nodeName}: T=${JSON.stringify(trsRecord.translation)} R=${JSON.stringify(trsRecord.rotation.map((v) => Number(v.toFixed(6))))} S=${JSON.stringify(trsRecord.scale)}`,
+      )
+    }
   }
 
   const curlRecords = []
@@ -223,17 +240,19 @@ async function main() {
           scale: rec.scale,
         })
       }
-      if (trsRecord && byNodeName.has(trsRecord.nodeName)) {
-        const prevEntry = byNodeName.get(trsRecord.nodeName)
-        byNodeName.set(trsRecord.nodeName, {
-          ...prevEntry,
-          scale: trsRecord.scale[0],
-          localTRS: {
-            translation: trsRecord.translation,
-            rotation: trsRecord.rotation.map((v) => Number(v.toFixed(6))),
-            scale: trsRecord.scale,
-          },
-        })
+      for (const trsRecord of trsRecords) {
+        if (byNodeName.has(trsRecord.nodeName)) {
+          const prevEntry = byNodeName.get(trsRecord.nodeName)
+          byNodeName.set(trsRecord.nodeName, {
+            ...prevEntry,
+            scale: trsRecord.scale[0],
+            localTRS: {
+              translation: trsRecord.translation,
+              rotation: trsRecord.rotation.map((v) => Number(v.toFixed(6))),
+              scale: trsRecord.scale,
+            },
+          })
+        }
       }
       if (curlRecords.length > 0) {
         const nextHandCurl = { ...(meta.handCurl ?? {}) }
@@ -247,6 +266,7 @@ async function main() {
         const baseCredits = Number.isFinite(meta.credits) ? meta.credits : 81
         meta.credits = baseCredits + creditsAdd
       }
+      meta.fileSizeBytes = inspected.fileSizeBytes
       meta.boneCount = inspected.jointCount
       meta.lods = inspected.lods
       meta.clips = inspected.clips

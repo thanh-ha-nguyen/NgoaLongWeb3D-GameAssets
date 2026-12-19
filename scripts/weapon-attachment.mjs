@@ -69,6 +69,20 @@ export const WEAPON_PRESETS = {
     shaftDir: [1, 0, 0],
     edgeDir: [0, 1, 0],
   },
+  'head-plume': {
+    bone: 'mixamorig:Head',
+    kind: 'head-crown',
+    nodeName: 'Dynamic_HelmetPlume',
+    shaftDir: [0, 1, 0],
+    edgeDir: [1, 0, 0],
+  },
+  'back-prop': {
+    bone: 'mixamorig:Spine2',
+    kind: 'back-spine',
+    nodeName: 'Dynamic_BackProp',
+    shaftDir: [0, 1, 0],
+    edgeDir: [1, 0, 0],
+  },
 }
 
 const LOD_NODE_NAMES = new Set(['LOD0_High', 'LOD1_Medium', 'LOD2_Low'])
@@ -488,9 +502,11 @@ function deriveHandGrip(baseDoc, preset, curlFist) {
 }
 
 export function normalizeWeaponDocument(weaponDoc, { mode, height, gripFrac = 0.2 }) {
-  const validModes = new Set(['vertical', 'shield', 't-mace'])
+  const validModes = new Set(['vertical', 'shield', 't-mace', 'plume'])
   if (!validModes.has(mode)) {
-    throw new Error(`Unknown normalize mode "${mode}". Valid modes: vertical, shield, t-mace`)
+    throw new Error(
+      `Unknown normalize mode "${mode}". Valid modes: vertical, shield, t-mace, plume`,
+    )
   }
   const meshes = weaponDoc.getRoot().listMeshes()
   if (meshes.length === 0) {
@@ -600,6 +616,32 @@ export function normalizeWeaponDocument(weaponDoc, { mode, height, gripFrac = 0.
           }
           normAcc.setArray(nrm)
         }
+      }
+    }
+    return
+  }
+
+  if (mode === 'plume') {
+    const targetH = Number.isFinite(height) && height > 0 ? height : 0.9
+    const scale = targetH / spanY
+    const anchorFrac = Number.isFinite(gripFrac) ? gripFrac : 0.14
+    const cx = 0.5 * (minX + maxX)
+    const anchorY = maxY - anchorFrac * spanY
+    const spanZ = Math.max(1e-5, maxZ - minZ)
+    const anchorZ = maxZ - 0.18 * spanZ
+
+    for (const mesh of meshes) {
+      for (const prim of mesh.listPrimitives()) {
+        prim.setAttribute('TANGENT', null)
+        const posAcc = prim.getAttribute('POSITION')
+        if (!posAcc) continue
+        const pos = new Float32Array(posAcc.getArray())
+        for (let i = 0; i < pos.length; i += 3) {
+          pos[i] = (pos[i] - cx) * scale
+          pos[i + 1] = (pos[i + 1] - anchorY) * scale
+          pos[i + 2] = (pos[i + 2] - anchorZ) * scale
+        }
+        posAcc.setArray(pos)
       }
     }
     return
@@ -893,6 +935,48 @@ function removeExistingNodeByName(doc, targetName) {
   }
 }
 
+function deriveBoneMount(baseDoc, preset) {
+  const allNodes = baseDoc.getRoot().listNodes()
+  const boneNode = allNodes.find((n) => n.getName() === preset.bone)
+  if (!boneNode) {
+    throw new Error(`Missing required bone (${preset.bone}) for ${preset.nodeName}`)
+  }
+  const mBone = boneNode.getWorldMatrix()
+  const bp = [mBone[12], mBone[13], mBone[14]]
+  const verts = collectLod0Vertices(baseDoc)
+
+  if (preset.kind === 'head-crown') {
+    let maxY = -Infinity
+    for (const [x, y, z] of verts) {
+      if (y >= bp[1] && Math.abs(x - bp[0]) <= 0.35 && Math.abs(z - bp[2]) <= 0.35) {
+        if (y > maxY) maxY = y
+      }
+    }
+    const crownY = Number.isFinite(maxY) ? maxY - 0.02 : bp[1] + 0.32
+    return {
+      boneNode,
+      mountPoint: [bp[0], crownY, bp[2]],
+      curledSummary: null,
+      metrics: { kind: preset.kind, crownY },
+    }
+  }
+
+  // kind === 'back-spine'
+  let minZ = Infinity
+  for (const [x, y, z] of verts) {
+    if (Math.abs(x - bp[0]) <= 0.32 && Math.abs(y - (bp[1] + 0.08)) <= 0.25) {
+      if (z < minZ) minZ = z
+    }
+  }
+  const backZ = Number.isFinite(minZ) ? minZ : bp[2] - 0.18
+  return {
+    boneNode,
+    mountPoint: [bp[0], bp[1] + 0.08, backZ],
+    curledSummary: null,
+    metrics: { kind: preset.kind, backZ },
+  }
+}
+
 export async function attachWeaponToDocument(baseDoc, io, spec) {
   const preset = WEAPON_PRESETS[spec.preset]
   if (!preset) {
@@ -904,14 +988,17 @@ export async function attachWeaponToDocument(baseDoc, io, spec) {
   const offset = spec.offset ?? [0, 0, 0]
   const rotDeg = spec.rotDeg ?? [0, 0, 0]
   const scale = spec.scale ?? 1
-  const curlFist = Boolean(spec.curlFist)
+  const curlFist = preset.kind === 'hand' && Boolean(spec.curlFist)
 
   removeExistingNodeByName(baseDoc, preset.nodeName)
   for (const legacyName of preset.legacyNodeNames ?? []) {
     removeExistingNodeByName(baseDoc, legacyName)
   }
 
-  const derived = deriveHandGrip(baseDoc, preset, curlFist)
+  const derived =
+    preset.kind === 'hand'
+      ? deriveHandGrip(baseDoc, preset, curlFist)
+      : deriveBoneMount(baseDoc, preset)
 
   const mountPoint = [
     derived.mountPoint[0] + offset[0],
@@ -1119,6 +1206,34 @@ export function parseAttachmentSpecsFromFlags(flags) {
       scale: flags.get('left-hand-scale') ? Number.parseFloat(flags.get('left-hand-scale')) : 1,
       curlFist: flags.get('curl-left-fist') === 'true',
       normalize: parseNorm('left-hand'),
+    })
+  }
+
+  const headGlb = flags.get('head-glb')
+  if (headGlb) {
+    specs.push({
+      slot: 'head',
+      glbPath: headGlb,
+      preset: flags.get('head-preset') ?? 'head-plume',
+      offset: parseVec3Flag(flags.get('head-offset'), [0, 0, 0]),
+      rotDeg: parseVec3Flag(flags.get('head-rot'), [0, 0, 0]),
+      scale: flags.get('head-scale') ? Number.parseFloat(flags.get('head-scale')) : 1,
+      curlFist: false,
+      normalize: parseNorm('head'),
+    })
+  }
+
+  const backGlb = flags.get('back-glb')
+  if (backGlb) {
+    specs.push({
+      slot: 'back',
+      glbPath: backGlb,
+      preset: flags.get('back-preset') ?? 'back-prop',
+      offset: parseVec3Flag(flags.get('back-offset'), [0, 0, 0]),
+      rotDeg: parseVec3Flag(flags.get('back-rot'), [0, 0, 0]),
+      scale: flags.get('back-scale') ? Number.parseFloat(flags.get('back-scale')) : 1,
+      curlFist: false,
+      normalize: parseNorm('back'),
     })
   }
 

@@ -112,7 +112,45 @@ export function inspectGlbFile(glbPath) {
   }
 }
 
-export function rebuildManifest({ checkOnly = false } = {}) {
+function validateMetaOnly(meta, metaPath) {
+  const glbDriveId = typeof meta.glbDriveId === 'string' ? meta.glbDriveId.trim() : ''
+  if (!glbDriveId) {
+    throw new Error(`${metaPath} is missing required "glbDriveId" (GLB is not present locally).`)
+  }
+  const fileSizeBytes = Number(meta.fileSizeBytes)
+  if (!Number.isFinite(fileSizeBytes) || fileSizeBytes <= 0) {
+    throw new Error(`${metaPath} must specify positive "fileSizeBytes".`)
+  }
+  const jointCount = Number(meta.boneCount)
+  if (!Number.isFinite(jointCount) || jointCount < 1) {
+    throw new Error(`${metaPath} must specify "boneCount" >= 1.`)
+  }
+  const lods = meta.lods
+  if (!lods?.high || !lods?.medium || !lods?.low) {
+    throw new Error(`${metaPath} must specify lods.high, lods.medium, and lods.low.`)
+  }
+  if (!(
+    lods.high.triangles > lods.medium.triangles &&
+    lods.medium.triangles > lods.low.triangles &&
+    lods.low.triangles > 0
+  )) {
+    throw new Error(
+      `${metaPath} LOD triangle counts must decrease strictly (high > medium > low > 0), got ${lods.high.triangles}/${lods.medium.triangles}/${lods.low.triangles}`,
+    )
+  }
+  const clips = Array.isArray(meta.clips) ? meta.clips.filter(Boolean) : []
+  for (const category of REQUIRED_CATEGORIES) {
+    const matching = clips.filter(
+      (name) => name === category || (typeof name === 'string' && name.startsWith(`${category}_`)),
+    )
+    if (matching.length === 0) {
+      throw new Error(`${metaPath} is missing animation clips for category "${category}".`)
+    }
+  }
+  return { fileSizeBytes, jointCount, lods, clips, glbDriveId }
+}
+
+export function rebuildManifest({ checkOnly = false, requireGlbs = false } = {}) {
   if (!existsSync(MODELS_DIR)) {
     throw new Error(`Missing models directory at ${MODELS_DIR}`)
   }
@@ -133,15 +171,24 @@ export function rebuildManifest({ checkOnly = false } = {}) {
     const glbPath = path.join(modelDir, `${slug}.glb`)
     const metaPath = path.join(modelDir, 'meta.json')
 
-    if (!existsSync(glbPath)) {
-      throw new Error(`Missing packed GLB file: ${path.relative(REPO_ROOT, glbPath)}`)
-    }
     if (!existsSync(metaPath)) {
       throw new Error(`Missing metadata file: ${path.relative(REPO_ROOT, metaPath)}`)
     }
 
     const meta = JSON.parse(readFileSync(metaPath, 'utf8'))
-    const inspected = inspectGlbFile(glbPath)
+    const hasLocalGlb = existsSync(glbPath)
+    if (!hasLocalGlb && requireGlbs) {
+      throw new Error(
+        `Missing packed GLB file: ${path.relative(REPO_ROOT, glbPath)}. Run "pnpm pull:glbs".`,
+      )
+    }
+    const inspected = hasLocalGlb
+      ? inspectGlbFile(glbPath)
+      : validateMetaOnly(meta, path.relative(REPO_ROOT, metaPath))
+    const glbDriveId =
+      typeof meta.glbDriveId === 'string' && meta.glbDriveId.trim()
+        ? meta.glbDriveId.trim()
+        : undefined
     const troopType = slug.slice(0, 2)
     const troopLevel = Number.parseInt(slug.slice(2, 4), 10)
     const fallbackType = TROOP_TYPE_LABELS[troopType] ?? {
@@ -153,6 +200,7 @@ export function rebuildManifest({ checkOnly = false } = {}) {
       id: slug,
       glbPath: `/models/${slug}/${slug}.glb`,
       relativeGlbPath: `models/${slug}/${slug}.glb`,
+      ...(glbDriveId ? { glbDriveId } : {}),
       troopType,
       troopLevel,
       nameVi: typeof meta.nameVi === 'string' && meta.nameVi.trim() ? meta.nameVi.trim() : slug,
@@ -190,10 +238,11 @@ export function rebuildManifest({ checkOnly = false } = {}) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const checkOnly = process.argv.includes('--check')
-  const entries = rebuildManifest({ checkOnly })
+  const requireGlbs = process.argv.includes('--require-glbs')
+  const entries = rebuildManifest({ checkOnly, requireGlbs })
   console.log(
     checkOnly
-      ? `Validated ${entries.length} packed GLB model(s) and models/manifest.json.`
-      : `Built models/manifest.json with ${entries.length} packed GLB model(s).`,
+      ? `Validated ${entries.length} model(s) and models/manifest.json${requireGlbs ? ' (with local GLBs)' : ''}.`
+      : `Built models/manifest.json with ${entries.length} model(s).`,
   )
 }
