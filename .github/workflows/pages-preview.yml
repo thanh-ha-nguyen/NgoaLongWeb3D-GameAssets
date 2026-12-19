@@ -35,9 +35,21 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check Google Cloud WIF configuration
+        id: wif-config
+        env:
+          GCP_WIF_PROVIDER: ${{ secrets.GCP_WIF_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$GCP_WIF_PROVIDER" ] && [ -n "$GCP_SERVICE_ACCOUNT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Authenticate to Google Cloud (Keyless OIDC)
         id: gcp-auth
-        if: ${{ secrets.GCP_WIF_PROVIDER != '' && secrets.GCP_SERVICE_ACCOUNT != '' }}
+        if: steps.wif-config.outputs.enabled == 'true'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
@@ -46,7 +58,7 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/drive.readonly
 
       - name: Pull GLB binaries from Google Drive
-        if: ${{ steps.gcp-auth.outputs.access_token != '' }}
+        if: steps.wif-config.outputs.enabled == 'true'
         env:
           GDRIVE_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
         run: pnpm pull:glbs
