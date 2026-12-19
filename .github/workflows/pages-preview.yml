@@ -7,6 +7,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  id-token: write
 
 concurrency:
   group: pages-pr-${{ github.event.pull_request.number }}
@@ -21,8 +22,6 @@ jobs:
     steps:
       - name: Checkout PR head
         uses: actions/checkout@v4
-        with:
-          lfs: true
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -36,10 +35,38 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check Google Cloud WIF configuration
+        id: wif-config
+        env:
+          GCP_WIF_PROVIDER: ${{ secrets.GCP_WIF_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$GCP_WIF_PROVIDER" ] && [ -n "$GCP_SERVICE_ACCOUNT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Authenticate to Google Cloud (Keyless OIDC)
+        id: gcp-auth
+        if: steps.wif-config.outputs.enabled == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/drive.readonly
+
+      - name: Pull GLB binaries from Google Drive
+        if: steps.wif-config.outputs.enabled == 'true'
+        env:
+          GDRIVE_ACCESS_TOKEN: ${{ steps.gcp-auth.outputs.access_token }}
+        run: pnpm pull:glbs
+
       - name: Build isolated PR preview
         env:
           VITE_BASE_PATH: /NgoaLongWeb3D-GameAssets/pr/${{ github.event.pull_request.number }}/
-        run: pnpm check && pnpm build
+        run: node scripts/build-manifest.mjs --check --require-glbs && pnpm check && pnpm build
 
       - name: Publish preview folder to gh-pages
         env:

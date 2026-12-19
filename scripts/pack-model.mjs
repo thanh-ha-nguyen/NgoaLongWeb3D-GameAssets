@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Document, NodeIO } from '@gltf-transform/core'
@@ -430,6 +430,11 @@ async function main() {
   }
 
   const inspected = inspectGlbFile(outGlb)
+  const metaPath = path.join(modelDir, 'meta.json')
+  const prevMeta = existsSync(metaPath) ? JSON.parse(readFileSync(metaPath, 'utf8')) : {}
+  const glbDriveId =
+    flags.get('glb-drive-id')?.trim() ||
+    (typeof prevMeta.glbDriveId === 'string' ? prevMeta.glbDriveId.trim() : '')
   const metaJson = {
     id: slug,
     troopType,
@@ -439,6 +444,8 @@ async function main() {
     titleVi,
     titleEn,
     credits: Number.isFinite(credits) ? credits : 81,
+    ...(glbDriveId ? { glbDriveId } : {}),
+    fileSizeBytes: inspected.fileSizeBytes,
     boneCount: inspected.jointCount,
     lods: inspected.lods,
     clips: inspected.clips,
@@ -455,8 +462,9 @@ async function main() {
           })),
         }
       : {}),
+    ...(Array.isArray(prevMeta.vfx) && prevMeta.vfx.length > 0 ? { vfx: prevMeta.vfx } : {}),
   }
-  writeFileSync(path.join(modelDir, 'meta.json'), `${JSON.stringify(metaJson, null, 2)}\n`, 'utf8')
+  writeFileSync(metaPath, `${JSON.stringify(metaJson, null, 2)}\n`, 'utf8')
 
   if (!skipManifest) {
     const entries = rebuildManifest({ checkOnly: false })

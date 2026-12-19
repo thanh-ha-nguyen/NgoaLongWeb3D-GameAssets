@@ -247,6 +247,7 @@ async function main() {
         const baseCredits = Number.isFinite(meta.credits) ? meta.credits : 81
         meta.credits = baseCredits + creditsAdd
       }
+      meta.fileSizeBytes = inspected.fileSizeBytes
       meta.boneCount = inspected.jointCount
       meta.lods = inspected.lods
       meta.clips = inspected.clips
