@@ -6,19 +6,21 @@
   "nameEn": "Thunder Trooper",
   "titleVi": "Bộ Binh · Cấp 5",
   "titleEn": "Infantry · Lv. 5",
-  "credits": 101,
+  "credits": 121,
+  "glbDriveId": "1kAkftVQ_XwYOPe3KVfWf5Z8fkogIOU8C",
+  "fileSizeBytes": 4254520,
   "boneCount": 28,
   "lods": {
     "high": {
-      "vertices": 16004,
+      "vertices": 15168,
       "triangles": 20000
     },
     "medium": {
-      "vertices": 8278,
+      "vertices": 7690,
       "triangles": 9000
     },
     "low": {
-      "vertices": 4174,
+      "vertices": 3797,
       "triangles": 3600
     }
   },
@@ -50,8 +52,34 @@
       "offset": [0, 0, 0],
       "rotDeg": [0, 0, 0],
       "scale": 1
+    },
+    {
+      "nodeName": "Dynamic_HelmetPlume",
+      "bone": "mixamorig:Head",
+      "preset": "head-plume",
+      "curlFist": false,
+      "offset": [0, 0, 0],
+      "rotDeg": [0, 0, 0],
+      "scale": 1,
+      "localTRS": {
+        "translation": [-0.083587, 0.303047, -0.20025],
+        "rotation": [0.026258, -0.748068, -0.02085, 0.662774],
+        "scale": [1, 1, 1]
+      }
     }
   ],
-  "glbDriveId": "1kAkftVQ_XwYOPe3KVfWf5Z8fkogIOU8C",
-  "fileSizeBytes": 4296820
+  "dynamicParts": [
+    {
+      "nodeName": "Dynamic_HelmetPlume",
+      "bone": "mixamorig:Head",
+      "mode": "wind-sway",
+      "anchor": "top",
+      "axis": [0, 0, 1],
+      "amplitude": 0.12
+    }
+  ],
+  "handCurl": {
+    "left": 1,
+    "right": 1
+  }
 }

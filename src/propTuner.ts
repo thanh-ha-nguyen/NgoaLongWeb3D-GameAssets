@@ -1,14 +1,7 @@
 import * as THREE from 'three'
 import type { HandCurlState } from './handCurlTuner.ts'
 
-export const TUNABLE_PROP_NAMES = [
-  'Shield_LeftHand',
-  'Shield_RightHand',
-  'Weapon_RightHand',
-  'Weapon_LeftHand',
-] as const
-
-export type TunablePropName = (typeof TUNABLE_PROP_NAMES)[number]
+export type TunablePropName = string
 
 export interface PropTransformDelta {
   pan: readonly [number, number, number]
@@ -34,6 +27,12 @@ export interface PropLocalTrsSnapshot {
     rotation: [number, number, number, number]
     scale: [number, number, number]
   }
+  handCurl?: HandCurlState
+}
+
+export interface MultiPropLocalTrsSnapshot {
+  modelId: string
+  props: readonly PropLocalTrsSnapshot[]
   handCurl?: HandCurlState
 }
 
@@ -82,20 +81,123 @@ export function wrapDegrees(deg: number): number {
   return mod === -180 && deg > 0 ? 180 : Math.round(mod * 100) / 100
 }
 
+export function isPropDeltaDefault(delta: PropTransformDelta): boolean {
+  return (
+    delta.pan[0] === DEFAULT_PROP_DELTA.pan[0] &&
+    delta.pan[1] === DEFAULT_PROP_DELTA.pan[1] &&
+    delta.pan[2] === DEFAULT_PROP_DELTA.pan[2] &&
+    delta.rotDeg[0] === DEFAULT_PROP_DELTA.rotDeg[0] &&
+    delta.rotDeg[1] === DEFAULT_PROP_DELTA.rotDeg[1] &&
+    delta.rotDeg[2] === DEFAULT_PROP_DELTA.rotDeg[2] &&
+    delta.scale === DEFAULT_PROP_DELTA.scale
+  )
+}
+
+function isLodMeshName(name: string): boolean {
+  return /^LOD[012](?:_|$)/.test(name)
+}
+
+function isInternalHelper(obj: THREE.Object3D): boolean {
+  return (
+    obj.name.startsWith('__') ||
+    obj instanceof THREE.AxesHelper ||
+    obj instanceof THREE.SkeletonHelper
+  )
+}
+
+function analyzeSubtree(root: THREE.Object3D): {
+  hasBoneOrSkinnedOrLod: boolean
+  hasNonSkinnedMesh: boolean
+} {
+  let hasBoneOrSkinnedOrLod = false
+  let hasNonSkinnedMesh = false
+
+  const walk = (node: THREE.Object3D) => {
+    if (isInternalHelper(node)) return
+    if (
+      node instanceof THREE.Bone ||
+      node instanceof THREE.SkinnedMesh ||
+      isLodMeshName(node.name)
+    ) {
+      hasBoneOrSkinnedOrLod = true
+    } else if (node instanceof THREE.Mesh) {
+      hasNonSkinnedMesh = true
+    }
+    for (const child of node.children) {
+      walk(child)
+    }
+  }
+
+  walk(root)
+  return { hasBoneOrSkinnedOrLod, hasNonSkinnedMesh }
+}
+
+function getPropSortPriority(name: string): number {
+  if (name.startsWith('Shield_')) return 0
+  if (name.startsWith('Weapon_')) return 1
+  if (name.startsWith('Dynamic_')) return 2
+  return 3
+}
+
 export function collectBasePropTransforms(
   clonedRoot: THREE.Object3D,
 ): ReadonlyMap<TunablePropName, PropBaseTransform> {
+  const discovered: PropBaseTransform[] = []
+  const seen = new Set<string>()
+
+  const visit = (node: THREE.Object3D) => {
+    if (isInternalHelper(node)) return
+    if (node instanceof THREE.Bone) {
+      for (const child of node.children) {
+        visit(child)
+      }
+      return
+    }
+    if (node instanceof THREE.SkinnedMesh || isLodMeshName(node.name)) {
+      return
+    }
+
+    const { hasBoneOrSkinnedOrLod, hasNonSkinnedMesh } = analyzeSubtree(node)
+    if (hasBoneOrSkinnedOrLod) {
+      for (const child of node.children) {
+        visit(child)
+      }
+      return
+    }
+
+    if (!hasNonSkinnedMesh) return
+
+    if (node.name && !seen.has(node.name)) {
+      seen.add(node.name)
+      discovered.push({
+        nodeName: node.name,
+        parentBoneName: node.parent?.name || 'root',
+        position: node.position.clone(),
+        quaternion: node.quaternion.clone(),
+        scale: node.scale.clone(),
+      })
+      return
+    }
+
+    if (!node.name) {
+      for (const child of node.children) {
+        visit(child)
+      }
+    }
+  }
+
+  for (const child of clonedRoot.children) {
+    visit(child)
+  }
+
+  discovered.sort((a, b) => {
+    const prioDiff = getPropSortPriority(a.nodeName) - getPropSortPriority(b.nodeName)
+    return prioDiff !== 0 ? prioDiff : a.nodeName.localeCompare(b.nodeName)
+  })
+
   const map = new Map<TunablePropName, PropBaseTransform>()
-  for (const name of TUNABLE_PROP_NAMES) {
-    const obj = clonedRoot.getObjectByName(name)
-    if (!obj) continue
-    map.set(name, {
-      nodeName: name,
-      parentBoneName: obj.parent?.name || 'unknown',
-      position: obj.position.clone(),
-      quaternion: obj.quaternion.clone(),
-      scale: obj.scale.clone(),
-    })
+  for (const entry of discovered) {
+    map.set(entry.nodeName, entry)
   }
   return map
 }
@@ -193,4 +295,48 @@ export function computePropLocalTrsSnapshot(
         }
       : {}),
   }
+}
+
+export function computeMultiPropLocalTrsSnapshot(
+  modelId: string,
+  baseMap: ReadonlyMap<TunablePropName, PropBaseTransform>,
+  deltas: Readonly<Partial<Record<TunablePropName, PropTransformDelta>>>,
+  activePropName: TunablePropName | null,
+  handCurl?: HandCurlState,
+): PropLocalTrsSnapshot | MultiPropLocalTrsSnapshot | null {
+  const modifiedBases: PropBaseTransform[] = []
+  for (const [name, base] of baseMap) {
+    const delta = deltas[name] ?? DEFAULT_PROP_DELTA
+    if (!isPropDeltaDefault(delta)) {
+      modifiedBases.push(base)
+    }
+  }
+
+  if (modifiedBases.length >= 2) {
+    return {
+      modelId,
+      props: modifiedBases.map((base) =>
+        computePropLocalTrsSnapshot(modelId, base, deltas[base.nodeName] ?? DEFAULT_PROP_DELTA),
+      ),
+      ...(handCurl
+        ? {
+            handCurl: {
+              left: round3(handCurl.left),
+              right: round3(handCurl.right),
+            },
+          }
+        : {}),
+    }
+  }
+
+  const singleBase =
+    modifiedBases[0] ?? (activePropName ? (baseMap.get(activePropName) ?? null) : null)
+  if (!singleBase) return null
+
+  return computePropLocalTrsSnapshot(
+    modelId,
+    singleBase,
+    deltas[singleBase.nodeName] ?? DEFAULT_PROP_DELTA,
+    handCurl,
+  )
 }

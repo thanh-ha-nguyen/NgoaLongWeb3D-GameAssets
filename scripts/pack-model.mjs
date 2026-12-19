@@ -462,6 +462,9 @@ async function main() {
           })),
         }
       : {}),
+    ...(Array.isArray(prevMeta.dynamicParts) && prevMeta.dynamicParts.length > 0
+      ? { dynamicParts: prevMeta.dynamicParts }
+      : {}),
     ...(Array.isArray(prevMeta.vfx) && prevMeta.vfx.length > 0 ? { vfx: prevMeta.vfx } : {}),
   }
   writeFileSync(metaPath, `${JSON.stringify(metaJson, null, 2)}\n`, 'utf8')

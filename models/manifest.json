@@ -57,19 +57,19 @@
     "nameEn": "Thunder Trooper",
     "titleVi": "Bộ Binh · Cấp 5",
     "titleEn": "Infantry · Lv. 5",
-    "fileSizeBytes": 4296820,
+    "fileSizeBytes": 4254520,
     "boneCount": 28,
     "lods": {
       "high": {
-        "vertices": 16004,
+        "vertices": 15168,
         "triangles": 20000
       },
       "medium": {
-        "vertices": 8278,
+        "vertices": 7690,
         "triangles": 9000
       },
       "low": {
-        "vertices": 4174,
+        "vertices": 3797,
         "triangles": 3600
       }
     },

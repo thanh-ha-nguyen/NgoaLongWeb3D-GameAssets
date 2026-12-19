@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { HandCurlState, HandSide } from './handCurlTuner.ts'
 import {
   DEFAULT_PROP_DELTA,
-  computePropLocalTrsSnapshot,
+  computeMultiPropLocalTrsSnapshot,
+  isPropDeltaDefault,
   wrapDegrees,
   type PropBaseTransform,
   type PropTransformDelta,
@@ -13,8 +14,8 @@ interface PropTunerPanelProps {
   modelId: string
   propNames: readonly TunablePropName[]
   activePropName: TunablePropName | null
-  baseTransform: PropBaseTransform | null
-  delta: PropTransformDelta
+  basePropMap: ReadonlyMap<TunablePropName, PropBaseTransform>
+  allDeltas: Readonly<Partial<Record<TunablePropName, PropTransformDelta>>>
   showAxes: boolean
   handCurl: HandCurlState
   baseHandCurl: HandCurlState
@@ -47,8 +48,8 @@ export function PropTunerPanel({
   modelId,
   propNames,
   activePropName,
-  baseTransform,
-  delta,
+  basePropMap,
+  allDeltas,
   showAxes,
   handCurl,
   baseHandCurl,
@@ -60,6 +61,10 @@ export function PropTunerPanel({
   onToggleAxes,
   onClose,
 }: PropTunerPanelProps) {
+  const baseTransform = activePropName ? (basePropMap.get(activePropName) ?? null) : null
+  const delta = activePropName
+    ? (allDeltas[activePropName] ?? DEFAULT_PROP_DELTA)
+    : DEFAULT_PROP_DELTA
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const copyTimerRef = useRef<number | null>(null)
 
@@ -96,14 +101,30 @@ export function PropTunerPanel({
     onChangeHandCurl({ ...handCurl, [side]: clamped })
   }
 
+  const modifiedPropCount = propNames.reduce(
+    (count, name) => count + (isPropDeltaDefault(allDeltas[name] ?? DEFAULT_PROP_DELTA) ? 0 : 1),
+    0,
+  )
   const hasAnyHand = hasHandSide.left || hasHandSide.right
   const canCopy = Boolean((activePropName && baseTransform) || hasAnyHand)
 
   const handleCopyTransform = () => {
     if (!canCopy) return
     const payload =
-      activePropName && baseTransform
-        ? computePropLocalTrsSnapshot(modelId, baseTransform, delta, handCurl)
+      basePropMap.size > 0
+        ? (computeMultiPropLocalTrsSnapshot(
+            modelId,
+            basePropMap,
+            allDeltas,
+            activePropName,
+            handCurl,
+          ) ?? {
+            modelId,
+            handCurl: {
+              left: Math.round(handCurl.left * 1000) / 1000,
+              right: Math.round(handCurl.right * 1000) / 1000,
+            },
+          })
         : {
             modelId,
             handCurl: {
@@ -132,25 +153,19 @@ export function PropTunerPanel({
     }
   }
 
-  const propIsDefault =
-    delta.pan[0] === DEFAULT_PROP_DELTA.pan[0] &&
-    delta.pan[1] === DEFAULT_PROP_DELTA.pan[1] &&
-    delta.pan[2] === DEFAULT_PROP_DELTA.pan[2] &&
-    delta.rotDeg[0] === DEFAULT_PROP_DELTA.rotDeg[0] &&
-    delta.rotDeg[1] === DEFAULT_PROP_DELTA.rotDeg[1] &&
-    delta.rotDeg[2] === DEFAULT_PROP_DELTA.rotDeg[2] &&
-    delta.scale === DEFAULT_PROP_DELTA.scale
+  const propIsDefault = isPropDeltaDefault(delta)
 
   const curlIsDefault =
     Math.abs(handCurl.left - baseHandCurl.left) < 1e-4 &&
     Math.abs(handCurl.right - baseHandCurl.right) < 1e-4
 
   const isDefault = (!activePropName || propIsDefault) && curlIsDefault
-  const matchedHandSide: HandSide | null = activePropName?.includes('Left')
-    ? 'left'
-    : activePropName?.includes('Right')
-      ? 'right'
-      : null
+  const matchedHandSide: HandSide | null =
+    activePropName?.includes('Left') || baseTransform?.parentBoneName.includes('Left')
+      ? 'left'
+      : activePropName?.includes('Right') || baseTransform?.parentBoneName.includes('Right')
+        ? 'right'
+        : null
 
   return (
     <div
@@ -218,40 +233,47 @@ export function PropTunerPanel({
         </div>
       </div>
 
-      {/* Prop selector pills */}
-      {propNames.length > 1 ? (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+      {/* Prop selector dropdown */}
+      {propNames.length > 0 ? (
+        <select
+          aria-label="Select detached mesh to tune"
+          value={activePropName ?? ''}
+          onChange={(e) => onSelectProp(e.target.value)}
+          style={{
+            width: '100%',
+            border: '1px solid rgba(255,255,255,0.24)',
+            borderRadius: '5px',
+            padding: '4px 6px',
+            background: '#1b2232',
+            color: '#eef2f9',
+            fontSize: '10px',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
           {propNames.map((name) => {
-            const active = name === activePropName
+            const modified = !isPropDeltaDefault(allDeltas[name] ?? DEFAULT_PROP_DELTA)
             return (
-              <button
-                key={name}
-                type="button"
-                onClick={() => onSelectProp(name)}
-                style={{
-                  flex: '1 1 auto',
-                  minWidth: 0,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                  border: '1px solid rgba(255,255,255,0.18)',
-                  borderRadius: '4px',
-                  padding: '3px 5px',
-                  cursor: 'pointer',
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  background: active ? '#5ee898' : 'rgba(255,255,255,0.08)',
-                  color: active ? '#0b1811' : '#eef2f9',
-                }}
-              >
-                {name}
-              </button>
+              <option key={name} value={name}>
+                {modified ? `• ${name}` : name}
+              </option>
             )
           })}
-        </div>
-      ) : activePropName ? (
-        <div style={{ fontSize: '10px', color: '#9fb0cc' }}>
-          Target: <strong style={{ color: '#5ee898' }}>{activePropName}</strong>
+        </select>
+      ) : null}
+
+      {baseTransform ? (
+        <div
+          style={{
+            fontSize: '10px',
+            color: '#9fb0cc',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={baseTransform.parentBoneName}
+        >
+          Bone: <span style={{ color: '#dbe4f3' }}>{baseTransform.parentBoneName}</span>
         </div>
       ) : null}
 
@@ -491,7 +513,13 @@ export function PropTunerPanel({
             color: '#1b1407',
           }}
         >
-          {copyStatus === 'copied' ? 'Copied!' : copyStatus === 'failed' ? 'Blocked' : 'Copy'}
+          {copyStatus === 'copied'
+            ? 'Copied!'
+            : copyStatus === 'failed'
+              ? 'Blocked'
+              : modifiedPropCount >= 2
+                ? `Copy (${modifiedPropCount})`
+                : 'Copy'}
         </button>
       </div>
     </div>

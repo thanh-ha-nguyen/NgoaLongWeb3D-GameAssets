@@ -106,7 +106,8 @@ export function resolveModelGlbUrl(entry: AssetManifestEntry): string {
     ? import.meta.env.BASE_URL
     : `${import.meta.env.BASE_URL}/`
   const rel = (entry.relativeGlbPath || entry.glbPath).replace(/^\/+/, '')
-  return `${base}${rel}`
+  const versionQuery = entry.fileSizeBytes > 0 ? `?v=${entry.fileSizeBytes}` : ''
+  return `${base}${rel}${versionQuery}`
 }
 
 export function countSkeletonBones(root: THREE.Object3D): number {

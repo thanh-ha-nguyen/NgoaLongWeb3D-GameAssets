@@ -853,12 +853,8 @@ export function AssetStudio() {
           modelId={selectedEntry.id}
           propNames={availablePropNames}
           activePropName={activePropName}
-          baseTransform={activePropName ? (basePropMap.get(activePropName) ?? null) : null}
-          delta={
-            activePropName
-              ? (activeModelDeltas[activePropName] ?? DEFAULT_PROP_DELTA)
-              : DEFAULT_PROP_DELTA
-          }
+          basePropMap={basePropMap}
+          allDeltas={activeModelDeltas}
           showAxes={showPropAxes}
           handCurl={activeHandCurl}
           baseHandCurl={baseHandCurl}
