@@ -16,7 +16,7 @@ Example: `05070001` = Strategist (`05`), Level `7` (`07`), ID `0001` — **Cửu
 
 ## Packed `.glb` Contract
 
-- **Storage**: `*.glb` binaries are tracked via **Git LFS** (`.gitattributes`).
+- **Storage**: `*.glb` binaries are hosted privately on **Google Drive** (`NgoaLongWeb3D-GameAssets/<slug>/<slug>.glb`, root ID `1YXFx9D2ASIjo9_ETiAYgYWvvCWLAjgye`) and ignored by Git (`models/**/*.glb`). Lightweight `meta.json` (recording `glbDriveId` and `fileSizeBytes`), `reference.png`, and `manifest.json` stay in GitHub for quick reference.
 - **3 Exclusive Skinned LODs** sharing `Armature` (`28` Mixamo bones), 1 shared `2048×2048` WebP PBR material (`EXT_texture_webp`), and optional rigid bone-attached weapon/shield meshes (`Weapon_RightHand`, `Weapon_LeftHand`, `Shield_LeftHand` with `1024×1024` WebP PBR maps):
   - `LOD0_High` (`~20,000` tris)
   - `LOD1_Medium` (`~9,000` tris)
@@ -34,13 +34,16 @@ Example: `05070001` = Strategist (`05`), Level `7` (`07`), ID `0001` — **Cửu
 ```bash
 pnpm install
 pnpm dev              # Live preview showcase with model dropdown & LOD/clip controls
+pnpm cutout:ref ...   # Eroded-core RGBA cutouts & 6-view turnaround stitching
 pnpm pack:model ...   # Pack raw Meshy GLBs into models/<slug>/<slug>.glb & update manifest.json
 pnpm attach:weapon ... # Attach normalized weapon/shield GLBs to hand/forearm bones
-pnpm build:manifest   # Rebuild models/manifest.json
-pnpm check            # Typecheck + oxlint + prettier + glTF2 manifest/contract validation
+pnpm pull:glbs        # Download missing/outdated *.glb binaries from Google Drive (gdrive CLI or GDRIVE_ACCESS_TOKEN)
+pnpm build:manifest   # Rebuild models/manifest.json (supports --require-glbs)
+pnpm check            # Typecheck + oxlint + prettier + manifest/GLB validation
 ```
 
-## Preview Checkpoints & Releases
+## CI, Keyless Google Drive Pulls & Previews
 
+- **Keyless GCP Workload Identity Federation (OIDC)**: `ci.yml`, `pages-main.yml`, and `pages-preview.yml` authenticate via `google-github-actions/auth@v2` (`drive.readonly` short-lived `access_token`) using repo secrets `GCP_WIF_PROVIDER` and `GCP_SERVICE_ACCOUNT`, then run `pnpm pull:glbs` to fetch `*.glb` binaries from Google Drive (no static JSON keys, no Git LFS).
 - **PR Preview**: Opening/updating a PR deploys an isolated preview to `https://thanh-ha-nguyen.github.io/NgoaLongWeb3D-GameAssets/pr/<PR#>/` (automatically cleaned up when the PR closes).
-- **Main Catalog / Release**: Merging to `main` publishes the root showcase at `https://thanh-ha-nguyen.github.io/NgoaLongWeb3D-GameAssets/` and makes the packed `.glb` live for `NgoaLongWeb3D`'s `pnpm pull:assets` deployment step.
+- **Main Catalog / Release**: Merging to `main` publishes the root showcase at `https://thanh-ha-nguyen.github.io/NgoaLongWeb3D-GameAssets/`, and `NgoaLongWeb3D`'s `pnpm pull:assets` downloads released GLBs using the same `glbDriveId` references in `models/manifest.json`.

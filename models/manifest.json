@@ -3,6 +3,7 @@
     "id": "01050003",
     "glbPath": "/models/01050003/01050003.glb",
     "relativeGlbPath": "models/01050003/01050003.glb",
+    "glbDriveId": "1w9oR5hfCQNdEFI-oCPgxfcY_N9ZWVQ0-",
     "troopType": "01",
     "troopLevel": 5,
     "nameVi": "Diệm Thủ",
@@ -46,9 +47,57 @@
     ]
   },
   {
+    "id": "01050008",
+    "glbPath": "/models/01050008/01050008.glb",
+    "relativeGlbPath": "models/01050008/01050008.glb",
+    "glbDriveId": "1kAkftVQ_XwYOPe3KVfWf5Z8fkogIOU8C",
+    "troopType": "01",
+    "troopLevel": 5,
+    "nameVi": "Lôi Binh",
+    "nameEn": "Thunder Trooper",
+    "titleVi": "Bộ Binh · Cấp 5",
+    "titleEn": "Infantry · Lv. 5",
+    "fileSizeBytes": 4296820,
+    "boneCount": 28,
+    "lods": {
+      "high": {
+        "vertices": 16004,
+        "triangles": 20000
+      },
+      "medium": {
+        "vertices": 8278,
+        "triangles": 9000
+      },
+      "low": {
+        "vertices": 4174,
+        "triangles": 3600
+      }
+    },
+    "clips": [
+      "Idle_1",
+      "Idle_2",
+      "Idle_3",
+      "Move_1",
+      "Move_2",
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_1",
+      "Skill_2",
+      "Skill_3",
+      "Hit_1",
+      "Hit_2",
+      "Hit_3",
+      "Death_1",
+      "Death_2",
+      "Death_3"
+    ]
+  },
+  {
     "id": "01060004",
     "glbPath": "/models/01060004/01060004.glb",
     "relativeGlbPath": "models/01060004/01060004.glb",
+    "glbDriveId": "1Z-YjWhfCFc6HP5nAMobBNzpJVi1BI-zI",
     "troopType": "01",
     "troopLevel": 6,
     "nameVi": "Trần Ngục Giáp",
@@ -95,6 +144,7 @@
     "id": "01060005",
     "glbPath": "/models/01060005/01060005.glb",
     "relativeGlbPath": "models/01060005/01060005.glb",
+    "glbDriveId": "1QOk_2c-RomAaJuZyyeu4VufF8MzzaoBo",
     "troopType": "01",
     "troopLevel": 6,
     "nameVi": "Trảm Phong Vệ Sĩ",
@@ -141,6 +191,7 @@
     "id": "01060006",
     "glbPath": "/models/01060006/01060006.glb",
     "relativeGlbPath": "models/01060006/01060006.glb",
+    "glbDriveId": "1d7MKL0ROK-tExZo1J7hrfjzNibr4BiYB",
     "troopType": "01",
     "troopLevel": 6,
     "nameVi": "Băng Giáp",
@@ -187,6 +238,7 @@
     "id": "01060007",
     "glbPath": "/models/01060007/01060007.glb",
     "relativeGlbPath": "models/01060007/01060007.glb",
+    "glbDriveId": "1hVx6R3LFI3BjoL-8MciToIFiiT1dotf-",
     "troopType": "01",
     "troopLevel": 6,
     "nameVi": "Băng Chùy",
@@ -233,6 +285,7 @@
     "id": "05060002",
     "glbPath": "/models/05060002/05060002.glb",
     "relativeGlbPath": "models/05060002/05060002.glb",
+    "glbDriveId": "1uMy5RJB0JbL6R7o9KezHEFBsNSZNj4oj",
     "troopType": "05",
     "troopLevel": 6,
     "nameVi": "Hắc Sơn Liệm",
@@ -279,6 +332,7 @@
     "id": "05070001",
     "glbPath": "/models/05070001/05070001.glb",
     "relativeGlbPath": "models/05070001/05070001.glb",
+    "glbDriveId": "18RjwJra3W86ITGYUkoUENjYN6wqrlQEa",
     "troopType": "05",
     "troopLevel": 7,
     "nameVi": "Cửu U Pháp Tôn",

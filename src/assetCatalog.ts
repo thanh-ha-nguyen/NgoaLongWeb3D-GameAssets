@@ -38,6 +38,7 @@ export interface AssetManifestEntry {
   id: string
   glbPath: string
   relativeGlbPath: string
+  glbDriveId?: string
   troopType: string
   troopLevel: number
   nameVi: string
