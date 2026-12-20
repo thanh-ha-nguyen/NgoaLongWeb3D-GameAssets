@@ -151,19 +151,19 @@
     "nameEn": "Gale-Cleaver Vanguard",
     "titleVi": "Bộ Binh · Cấp 6",
     "titleEn": "Infantry · Lv. 6",
-    "fileSizeBytes": 4360768,
+    "fileSizeBytes": 5223360,
     "boneCount": 28,
     "lods": {
       "high": {
-        "vertices": 15977,
+        "vertices": 14866,
         "triangles": 20000
       },
       "medium": {
-        "vertices": 8252,
+        "vertices": 8011,
         "triangles": 9000
       },
       "low": {
-        "vertices": 4149,
+        "vertices": 3780,
         "triangles": 3600
       }
     },
