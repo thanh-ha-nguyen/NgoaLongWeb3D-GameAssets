@@ -152,6 +152,7 @@ export function AssetStudio() {
   const [basePropMap, setBasePropMap] = useState<ReadonlyMap<TunablePropName, PropBaseTransform>>(
     () => new Map(),
   )
+  const [animPanelOpen, setAnimPanelOpen] = useState<boolean>(true)
   const [tunerOpen, setTunerOpen] = useState<boolean>(true)
   const [selectedPropOverride, setSelectedPropOverride] = useState<TunablePropName | null>(null)
   const [showPropAxes, setShowPropAxes] = useState<boolean>(true)
@@ -595,6 +596,25 @@ export function AssetStudio() {
             >
               BG: {bg}
             </button>
+            {selectedEntry ? (
+              <button
+                type="button"
+                aria-pressed={animPanelOpen}
+                onClick={() => setAnimPanelOpen((open) => !open)}
+                style={{
+                  border: '1px solid rgba(255,255,255,0.18)',
+                  borderRadius: '6px',
+                  padding: '4px 10px',
+                  cursor: 'pointer',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  background: animPanelOpen ? '#5ee898' : 'rgba(255,255,255,0.08)',
+                  color: animPanelOpen ? '#0b1811' : '#eef2f9',
+                }}
+              >
+                Animations
+              </button>
+            ) : null}
             {canShowTuner ? (
               <button
                 type="button"
@@ -617,7 +637,7 @@ export function AssetStudio() {
         </div>
 
         {/* Left LOD + 6-Category Animation Panel */}
-        {selectedEntry ? (
+        {selectedEntry && animPanelOpen ? (
           <div
             style={{
               width: 266,

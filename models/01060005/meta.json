@@ -6,19 +6,19 @@
   "nameEn": "Gale-Cleaver Vanguard",
   "titleVi": "Bộ Binh · Cấp 6",
   "titleEn": "Infantry · Lv. 6",
-  "credits": 101,
+  "credits": 76,
   "boneCount": 28,
   "lods": {
     "high": {
-      "vertices": 15977,
+      "vertices": 14864,
       "triangles": 20000
     },
     "medium": {
-      "vertices": 8252,
+      "vertices": 8040,
       "triangles": 9000
     },
     "low": {
-      "vertices": 4149,
+      "vertices": 3834,
       "triangles": 3600
     }
   },
@@ -46,12 +46,27 @@
       "nodeName": "Weapon_RightHand",
       "bone": "mixamorig:RightHand",
       "preset": "melee-2h-right",
-      "curlFist": true,
+      "curlFist": false,
       "offset": [0, 0, 0],
       "rotDeg": [0, 0, 0],
       "scale": 1
     }
   ],
+  "dynamicParts": [
+    {
+      "nodeName": "Dynamic_BackProp",
+      "bone": "mixamorig:Spine2",
+      "mode": "rigid-float"
+    }
+  ],
+  "vfx": [
+    {
+      "nodeName": "VFX_LightningArc",
+      "bone": "mixamorig:Spine2",
+      "effect": "lightning-arc",
+      "color": "#5be7ff"
+    }
+  ],
   "glbDriveId": "1QOk_2c-RomAaJuZyyeu4VufF8MzzaoBo",
-  "fileSizeBytes": 4360768
+  "fileSizeBytes": 5223360
 }
