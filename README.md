@@ -1,5 +1,8 @@
 # NgoaLongWeb3D — Game Assets
 
+[![CI](https://github.com/thanh-ha-nguyen/NgoaLongWeb3D-GameAssets/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thanh-ha-nguyen/NgoaLongWeb3D-GameAssets/actions/workflows/ci.yml)
+[![Plugin CI](https://github.com/thanh-ha-nguyen/NgoaLongWeb3D-GameAssets/actions/workflows/plugin-ci.yml/badge.svg?branch=main)](https://github.com/thanh-ha-nguyen/NgoaLongWeb3D-GameAssets/actions/workflows/plugin-ci.yml)
+
 Packed multi-LOD 3D character `.glb` asset repository and GitHub Pages human preview showcase for [NgoaLongWeb3D](https://github.com/thanh-ha-nguyen/NgoaLongWeb3D).
 
 ## 8-Digit Troop Code Convention (`<TT><LL><NNNN>`)
@@ -47,3 +50,4 @@ pnpm check            # Typecheck + oxlint + prettier + manifest/GLB validation
 - **Keyless GCP Workload Identity Federation (OIDC)**: `ci.yml`, `pages-main.yml`, and `pages-preview.yml` authenticate via `google-github-actions/auth@v2` (`drive.readonly` short-lived `access_token`) using repo secrets `GCP_WIF_PROVIDER` and `GCP_SERVICE_ACCOUNT`, then run `pnpm pull:glbs` to fetch `*.glb` binaries from Google Drive (no static JSON keys, no Git LFS).
 - **PR Preview**: Opening/updating a PR deploys an isolated preview to `https://thanh-ha-nguyen.github.io/NgoaLongWeb3D-GameAssets/pr/<PR#>/` (automatically cleaned up when the PR closes).
 - **Main Catalog / Release**: Merging to `main` publishes the root showcase at `https://thanh-ha-nguyen.github.io/NgoaLongWeb3D-GameAssets/`, and `NgoaLongWeb3D`'s `pnpm pull:assets` downloads released GLBs using the same `glbDriveId` references in `models/manifest.json`.
+- **Agent Plugin**: [`.agents/plugins/game-studio-assets/`](./.agents/plugins/game-studio-assets/) bundles the unified `artist` agent, 5 modular stage skills, glob-scoped rules, and asset safety hooks (validated by `pnpm validate:plugins` in Plugin CI).
