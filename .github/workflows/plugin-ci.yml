@@ -1,0 +1,67 @@
+name: Plugin CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.agents/**'
+      - 'AGENTS.md'
+      - 'scripts/validate-plugins.mjs'
+      - '.github/workflows/plugin-ci.yml'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.agents/**'
+      - 'AGENTS.md'
+      - 'scripts/validate-plugins.mjs'
+      - '.github/workflows/plugin-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate-plugins:
+    name: Validate Plugin, Hooks & Links
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate plugin structure, manifests, rules, hooks & links
+        run: pnpm validate:plugins
+
+      - name: Smoke-test guard-command.mjs hook
+        run: |
+          set -euo pipefail
+          HOOK=".agents/plugins/game-studio-assets/scripts/guard-command.mjs"
+          DENY=$(printf '{"toolCall":{"args":{"CommandLine":"git add models/01010001/01010001.glb"}},"cwd":"."}' | node "$HOOK")
+          echo "deny test: $DENY"
+          echo "$DENY" | grep -q '"decision":"deny"'
+          ASK=$(printf '{"toolCall":{"args":{"CommandLine":"gdrive mutate share abc --type anyone"}},"cwd":"."}' | node "$HOOK")
+          echo "ask test: $ASK"
+          echo "$ASK" | grep -q '"decision":"ask"'
+          ALLOW=$(printf '{"toolCall":{"args":{"CommandLine":"git status"}},"cwd":"."}' | node "$HOOK")
+          echo "allow test: $ALLOW"
+          [ "$ALLOW" = "{}" ]
+
+      - name: Lint & format check
+        run: pnpm lint && pnpm format:check

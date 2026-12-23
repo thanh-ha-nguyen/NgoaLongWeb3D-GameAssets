@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "game-studio-assets",
+  "displayName": "Game Studio Assets",
+  "version": "1.0.0",
+  "description": "Unified 3D artist agent paired with 5 modular stage skills (prepare-refs, generate-meshy, pack-glb, assemble-blender, archive-asset), glob-scoped rules, and asset safety hooks.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Prepare weaponless T-pose turnaround and prop refs for a new character",
+    "Pack a rigged Meshy character GLB with bone-attached weapons and VFX sockets",
+    "Assemble and QA a Meshy quad character in Blender MCP"
+  ]
+}
