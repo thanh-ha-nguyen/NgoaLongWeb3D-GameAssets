@@ -1,0 +1,72 @@
+{
+  "id": "01060005",
+  "troopType": "01",
+  "troopLevel": 6,
+  "nameVi": "Trảm Phong Vệ Sĩ",
+  "nameEn": "Gale-Cleaver Vanguard",
+  "titleVi": "Bộ Binh · Cấp 6",
+  "titleEn": "Infantry · Lv. 6",
+  "credits": 76,
+  "boneCount": 28,
+  "lods": {
+    "high": {
+      "vertices": 14864,
+      "triangles": 20000
+    },
+    "medium": {
+      "vertices": 8040,
+      "triangles": 9000
+    },
+    "low": {
+      "vertices": 3834,
+      "triangles": 3600
+    }
+  },
+  "clips": [
+    "Idle_1",
+    "Idle_2",
+    "Idle_3",
+    "Move_1",
+    "Move_2",
+    "Attack_1",
+    "Attack_2",
+    "Attack_3",
+    "Skill_1",
+    "Skill_2",
+    "Skill_3",
+    "Hit_1",
+    "Hit_2",
+    "Hit_3",
+    "Death_1",
+    "Death_2",
+    "Death_3"
+  ],
+  "attachments": [
+    {
+      "nodeName": "Weapon_RightHand",
+      "bone": "mixamorig:RightHand",
+      "preset": "melee-2h-right",
+      "curlFist": false,
+      "offset": [0, 0, 0],
+      "rotDeg": [0, 0, 0],
+      "scale": 1
+    }
+  ],
+  "dynamicParts": [
+    {
+      "nodeName": "Dynamic_BackProp",
+      "bone": "mixamorig:Spine2",
+      "mode": "rigid-float"
+    }
+  ],
+  "vfx": [
+    {
+      "nodeName": "VFX_LightningArc",
+      "bone": "mixamorig:Spine2",
+      "effect": "lightning-arc",
+      "color": "#5be7ff"
+    }
+  ],
+  "glbDriveId": "1QOk_2c-RomAaJuZyyeu4VufF8MzzaoBo",
+  "fileSizeBytes": 5223360
+}
