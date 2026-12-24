@@ -1,6 +1,6 @@
 ---
 name: archive-asset
-description: Run the NgoaLongWeb3D-GameAssets quality gate, verify assets in live interactive preview (Gate #3), upload runtime .glb (plus quad .blend on Blender path) to Google Drive, and sync meta.json / manifest.json in GitHub.
+description: Run the NgoaLongWeb3D-GameAssets quality gate, verify assets in live interactive preview (Gate #3), upload runtime .glb (single for characters, low/medium/high Meshopt for buildings) plus quad .blend to Google Drive, and sync meta.json / manifest.json in GitHub.
 ---
 
 # Archive Asset (`archive-asset`)
@@ -19,25 +19,29 @@ pnpm format && pnpm check && pnpm build
 
 ## 2. Gate #3 — Live Interactive Preview
 
-Start `pnpm dev` and share `http://localhost:<port>/?model=<slug>`. Never substitute static 3D screenshots for live preview. Verify:
+Verify interactively before Drive upload (never substitute static 3D screenshots). On remote VMs where the user cannot reach `localhost`, deliver a standalone interactive `.html` artifact in the side pane.
 
-- Grip contact, shield clearance, and motion stability across `T-Pose`, `Idle_1`, `Attack_1`, `Skill_1`, `Hit_1`.
-- LOD switches (`High` / `Medium` / `Low`), `Wireframe`, and `Skeleton`.
+- **Characters**: Grip contact, shield clearance, and motion stability across `T-Pose`, `Idle_1`, `Attack_1`, `Skill_1`, `Hit_1`, plus `High` / `Medium` / `Low`, `Wireframe`, and `Skeleton`.
+- **Buildings**: Consistent scale & ground seating across `High` (`*.high.glb`), `Medium` (`*.medium.glb`), and `Low` (`*.low.glb`), plus `Winter Snow`, `Outer Courtyard`, and `Wireframe`.
 
 **Wait for explicit user approval** before uploading to Google Drive.
 
 ## 3. Upload to Google Drive (Restricted / Private)
 
 1. Confirm `gdrive --version` (managed OAuth — never store tokens or service-account keys in git or chat).
-2. Locate/create subfolder `<slug>` under root `NgoaLongWeb3D-GameAssets` (`1YXFx9D2ASIjo9_ETiAYgYWvvCWLAjgye`, keep **Restricted / Private**):
-   - `gdrive readonly ls 1YXFx9D2ASIjo9_ETiAYgYWvvCWLAjgye` → `gdrive mutate mkdir "<slug>" --parent 1YXFx9D2ASIjo9_ETiAYgYWvvCWLAjgye` if missing.
+2. Locate/create category & slug folders under root `NgoaLongWeb3D-GameAssets` (`1YXFx9D2ASIjo9_ETiAYgYWvvCWLAjgye`, keep **Restricted / Private**):
+   - Characters: `<root>/<slug>/` (or `characters/<slug>/` for new archives)
+   - Buildings: `<root>/buildings/<slug>/`
 3. Upload binary deliverables via `gdrive mutate upload` (or `gdrive mutate update <file-id>` for revisions so IDs/links stay stable):
-   - **Node-packed path**: Upload **only** `models/<slug>/<slug>.glb` (`--mime-type "model/gltf-binary"`). Never upload `meta.json` or `reference.png`.
-   - **Blender MCP path**: Upload both the runtime triangulated `<slug>.glb` and editable quad-topology `<slug>.blend`.
+   - **Character (Node-packed)**: Upload **only** `models/characters/<slug>/<slug>.glb` (`--mime-type "model/gltf-binary"`).
+   - **Character (Blender path)**: Upload `<slug>.glb` + editable quad `<slug>.blend`.
+   - **Building (3-file Meshopt)**: Upload `models/buildings/<slug>/<slug>.{low,medium,high}.glb` (`--mime-type "model/gltf-binary"`) + editable quad `<slug>.blend`.
 4. Never widen sharing (`mutate share --type anyone`) unless explicitly requested.
 
-## 4. Record Drive ID & Verify
+## 4. Record Drive IDs & Verify
 
-1. Record `"glbDriveId": "<file-id>"` and `"fileSizeBytes"` in `models/<slug>/meta.json` and run `pnpm build:manifest` (keeps `pnpm pull:glbs` / `NgoaLongWeb3D`'s `pnpm pull:assets` synced).
-2. Keep `meta.json`, `reference.png`, and `manifest.json` in GitHub (`models/**/*.glb` is gitignored).
-3. Run `gdrive readonly ls <slug-folder-id>` to confirm uploads and report the Drive folder URL (`https://drive.google.com/drive/folders/<slug-folder-id>`) and file ID(s).
+1. **Characters**: Record `"glbDriveId"` and `"fileSizeBytes"` in `models/characters/<slug>/meta.json`.
+2. **Buildings**: Record `"glbDriveId"` and `"fileSizeBytes"` per tier (`lods.{high,medium,low}`) plus `"blendDriveId"` in `models/buildings/<slug>/meta.json`.
+3. Run `pnpm build:manifest` (keeps `pnpm pull:glbs` and `NgoaLongWeb3D`'s `pnpm pull:assets` synced).
+4. Keep `meta.json`, `reference.png`, and `manifest.json` in GitHub (`models/**/*.glb` and `models/**/*.blend*` are gitignored).
+5. Run `gdrive readonly ls <slug-folder-id>` to confirm uploads and report the Drive folder URL (`https://drive.google.com/drive/folders/<slug-folder-id>`) and file ID(s).

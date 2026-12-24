@@ -1,11 +1,20 @@
 import * as THREE from 'three'
 import { clone as cloneSkeletonScene } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
+export type AssetCategory = 'characters' | 'buildings'
+
 export type LodTier = 'high' | 'medium' | 'low'
 
 export type StudioBgMode = 'light' | 'dark' | 'transparent'
 
 export type AssetAnimCategory = 'Idle' | 'Move' | 'Attack' | 'Skill' | 'Hit' | 'Death'
+
+export type BuildingPartKind = 'core' | 'courtyard' | 'snow-core' | 'snow-courtyard' | 'other'
+
+export interface BuildingVisibilityOptions {
+  showSnow: boolean
+  showCourtyard: boolean
+}
 
 export type AssetClipId =
   | 't-pose'
@@ -55,6 +64,30 @@ export interface AssetManifestEntry {
   clips: string[]
 }
 
+export interface BuildingLodTierEntry {
+  glbPath: string
+  relativeGlbPath: string
+  glbDriveId?: string
+  fileSizeBytes: number
+  vertices: number
+  triangles: number
+}
+
+export interface BuildingManifestEntry {
+  id: string
+  buildingId: string
+  nameVi: string
+  nameEn: string
+  titleVi: string
+  titleEn: string
+  footprint: readonly [number, number]
+  hasSnow: boolean
+  hasCourtyard: boolean
+  parts: readonly string[]
+  blendDriveId?: string
+  lods: Readonly<Record<LodTier, BuildingLodTierEntry>>
+}
+
 export interface AssetClipMeta {
   id: Exclude<AssetClipId, 't-pose'>
   category: AssetAnimCategory
@@ -101,13 +134,26 @@ export const ASSET_CLIP_BY_ID: Readonly<Record<Exclude<AssetClipId, 't-pose'>, A
     AssetClipMeta
   >
 
-export function resolveModelGlbUrl(entry: AssetManifestEntry): string {
+export function resolveModelGlbUrl(
+  entry: Pick<AssetManifestEntry, 'glbPath' | 'relativeGlbPath' | 'fileSizeBytes'>,
+): string {
   const base = import.meta.env.BASE_URL.endsWith('/')
     ? import.meta.env.BASE_URL
     : `${import.meta.env.BASE_URL}/`
   const rel = (entry.relativeGlbPath || entry.glbPath).replace(/^\/+/, '')
   const versionQuery = entry.fileSizeBytes > 0 ? `?v=${entry.fileSizeBytes}` : ''
   return `${base}${rel}${versionQuery}`
+}
+
+export function resolveBuildingTierGlbUrl(entry: BuildingManifestEntry, lod: LodTier): string {
+  return resolveModelGlbUrl(entry.lods[lod])
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  }
+  return `${(bytes / 1024).toFixed(1)} KB`
 }
 
 export function countSkeletonBones(root: THREE.Object3D): number {
@@ -125,6 +171,24 @@ function resolveLodTierForMeshName(name: string): LodTier | null {
   if (name === LOD_MESH_NAMES.medium || name.startsWith('LOD1')) return 'medium'
   if (name === LOD_MESH_NAMES.low || name.startsWith('LOD2')) return 'low'
   return null
+}
+
+function resolveLodTierWithAncestors(obj: THREE.Object3D): LodTier | null {
+  let cursor: THREE.Object3D | null = obj
+  while (cursor) {
+    const tier = resolveLodTierForMeshName(cursor.name)
+    if (tier) return tier
+    cursor = cursor.parent
+  }
+  return null
+}
+
+export function classifyBuildingMeshPart(name: string): BuildingPartKind {
+  if (/Snow_?Courtyard/i.test(name)) return 'snow-courtyard'
+  if (/Snow_?Core/i.test(name) || /Snow/i.test(name)) return 'snow-core'
+  if (/Courtyard/i.test(name)) return 'courtyard'
+  if (/Core/i.test(name)) return 'core'
+  return 'other'
 }
 
 function readSingleMeshStats(mesh: THREE.Mesh, fallbackBones: number): MeshStats {
@@ -155,9 +219,15 @@ export function collectLodStats(root: THREE.Object3D): Readonly<Record<LodTier, 
 
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return
-    const tier = resolveLodTierForMeshName(obj.name)
+    const tier = resolveLodTierWithAncestors(obj)
     if (!tier) return
-    result[tier] = readSingleMeshStats(obj, boneCount)
+    const single = readSingleMeshStats(obj, boneCount)
+    result[tier] = {
+      meshCount: result[tier].meshCount + single.meshCount,
+      vertexCount: result[tier].vertexCount + single.vertexCount,
+      triangleCount: result[tier].triangleCount + single.triangleCount,
+      jointCount: Math.max(result[tier].jointCount, single.jointCount),
+    }
   })
 
   return result
@@ -165,7 +235,7 @@ export function collectLodStats(root: THREE.Object3D): Readonly<Record<LodTier, 
 
 export function applyLodVisibility(root: THREE.Object3D, lod: LodTier): MeshStats {
   const boneCount = countSkeletonBones(root)
-  let activeStats: MeshStats = {
+  const activeStats: MeshStats = {
     meshCount: 0,
     vertexCount: 0,
     triangleCount: 0,
@@ -174,12 +244,53 @@ export function applyLodVisibility(root: THREE.Object3D, lod: LodTier): MeshStat
 
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return
-    const tier = resolveLodTierForMeshName(obj.name)
+    const tier = resolveLodTierWithAncestors(obj)
     if (!tier) return
     const isActive = tier === lod
     obj.visible = isActive
     if (isActive) {
-      activeStats = readSingleMeshStats(obj, boneCount)
+      const single = readSingleMeshStats(obj, boneCount)
+      activeStats.meshCount += single.meshCount
+      activeStats.vertexCount += single.vertexCount
+      activeStats.triangleCount += single.triangleCount
+    }
+  })
+
+  return activeStats
+}
+
+export function applyBuildingVisibility(
+  root: THREE.Object3D,
+  lod: LodTier,
+  options: BuildingVisibilityOptions,
+): MeshStats {
+  const activeStats: MeshStats = {
+    meshCount: 0,
+    vertexCount: 0,
+    triangleCount: 0,
+    jointCount: 0,
+  }
+
+  root.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return
+    const tier = resolveLodTierWithAncestors(obj)
+    if (!tier) return
+    const part = classifyBuildingMeshPart(obj.name)
+    let partVisible = true
+    if (part === 'courtyard') {
+      partVisible = options.showCourtyard
+    } else if (part === 'snow-core') {
+      partVisible = options.showSnow
+    } else if (part === 'snow-courtyard') {
+      partVisible = options.showSnow && options.showCourtyard
+    }
+    const isActive = tier === lod && partVisible
+    obj.visible = isActive
+    if (isActive) {
+      const single = readSingleMeshStats(obj, 0)
+      activeStats.meshCount += single.meshCount
+      activeStats.vertexCount += single.vertexCount
+      activeStats.triangleCount += single.triangleCount
     }
   })
 
@@ -192,7 +303,8 @@ function cloneMaterialInstance(mat: THREE.Material): THREE.Material {
 
 export function prepareLoadedGlbScene(
   source: THREE.Object3D,
-  targetHeightMeters = 1.85,
+  targetSize = 1.85,
+  mode: 'character' | 'building' = 'character',
 ): { scene: THREE.Group; clonedRoot: THREE.Object3D } {
   const cloned = cloneSkeletonScene(source)
   const wrapper = new THREE.Group()
@@ -210,11 +322,68 @@ export function prepareLoadedGlbScene(
   })
 
   wrapper.updateMatrixWorld(true)
+
+  const measureBox = new THREE.Box3()
+  if (mode === 'building') {
+    let hasLod0 = false
+    cloned.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return
+      if (resolveLodTierWithAncestors(obj) === 'high') {
+        hasLod0 = true
+      }
+    })
+    const includeForBounds = (obj: THREE.Mesh): boolean => {
+      const part = classifyBuildingMeshPart(obj.name)
+      if (part === 'snow-core' || part === 'snow-courtyard') return false
+      if (hasLod0) {
+        return resolveLodTierWithAncestors(obj) === 'high'
+      }
+      return true
+    }
+
+    let found = false
+    cloned.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return
+      if (includeForBounds(obj)) {
+        measureBox.expandByObject(obj)
+        found = true
+      }
+    })
+    if (!found) {
+      measureBox.setFromObject(cloned)
+    }
+    const rawSize = new THREE.Vector3()
+    measureBox.getSize(rawSize)
+    const maxSpan = Math.max(rawSize.x, rawSize.y, rawSize.z)
+    const scale = maxSpan > 0.001 ? targetSize / maxSpan : 1
+    cloned.scale.multiplyScalar(scale)
+
+    wrapper.updateMatrixWorld(true)
+    const scaledBox = new THREE.Box3()
+    let scaledFound = false
+    cloned.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return
+      if (includeForBounds(obj)) {
+        scaledBox.expandByObject(obj)
+        scaledFound = true
+      }
+    })
+    if (!scaledFound) {
+      scaledBox.setFromObject(cloned)
+    }
+    const scaledCenter = new THREE.Vector3()
+    scaledBox.getCenter(scaledCenter)
+    cloned.position.x -= scaledCenter.x
+    cloned.position.z -= scaledCenter.z
+    cloned.position.y -= scaledBox.min.y
+    return { scene: wrapper, clonedRoot: cloned }
+  }
+
   const boundsTarget = cloned.getObjectByName(LOD_MESH_NAMES.high) ?? cloned
   const rawBox = new THREE.Box3().setFromObject(boundsTarget)
   const rawSize = new THREE.Vector3()
   rawBox.getSize(rawSize)
-  const scale = rawSize.y > 0.001 ? targetHeightMeters / rawSize.y : 1
+  const scale = rawSize.y > 0.001 ? targetSize / rawSize.y : 1
   cloned.scale.multiplyScalar(scale)
 
   wrapper.updateMatrixWorld(true)

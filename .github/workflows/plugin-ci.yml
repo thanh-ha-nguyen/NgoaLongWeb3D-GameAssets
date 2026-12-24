@@ -53,9 +53,15 @@ jobs:
         run: |
           set -euo pipefail
           HOOK=".agents/plugins/game-studio-assets/scripts/guard-command.mjs"
-          DENY=$(printf '{"toolCall":{"args":{"CommandLine":"git add models/01010001/01010001.glb"}},"cwd":"."}' | node "$HOOK")
-          echo "deny test: $DENY"
+          DENY=$(printf '{"toolCall":{"args":{"CommandLine":"git add models/characters/01010001/01010001.glb"}},"cwd":"."}' | node "$HOOK")
+          echo "deny character glb test: $DENY"
           echo "$DENY" | grep -q '"decision":"deny"'
+          DENY_BLDG=$(printf '{"toolCall":{"args":{"CommandLine":"git add models/buildings/main-hall/main-hall.high.glb"}},"cwd":"."}' | node "$HOOK")
+          echo "deny building glb test: $DENY_BLDG"
+          echo "$DENY_BLDG" | grep -q '"decision":"deny"'
+          DENY_BLEND=$(printf '{"toolCall":{"args":{"CommandLine":"git add models/buildings/main-hall/main-hall.blend"}},"cwd":"."}' | node "$HOOK")
+          echo "deny blend test: $DENY_BLEND"
+          echo "$DENY_BLEND" | grep -q '"decision":"deny"'
           ASK=$(printf '{"toolCall":{"args":{"CommandLine":"gdrive mutate share abc --type anyone"}},"cwd":"."}' | node "$HOOK")
           echo "ask test: $ASK"
           echo "$ASK" | grep -q '"decision":"ask"'

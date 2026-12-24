@@ -416,7 +416,7 @@ async function main() {
     await finalizeMergedGlbDoc(baseDoc)
   }
 
-  const modelDir = path.join(outRoot, 'models', slug)
+  const modelDir = path.join(outRoot, 'models', 'characters', slug)
   mkdirSync(modelDir, { recursive: true })
   const outGlb = path.join(modelDir, `${slug}.glb`)
   await io.write(outGlb, baseDoc)
@@ -472,7 +472,7 @@ async function main() {
   if (!skipManifest) {
     const entries = rebuildManifest({ checkOnly: false })
     console.log(
-      `Packed ${slug}: ${(inspected.fileSizeBytes / (1024 * 1024)).toFixed(2)} MB, ${inspected.jointCount} bones, LODs ${inspected.lods.high.triangles}/${inspected.lods.medium.triangles}/${inspected.lods.low.triangles} tris, ${inspected.clips.length} clips. Total manifest models: ${entries.length}.`,
+      `Packed ${slug}: ${(inspected.fileSizeBytes / (1024 * 1024)).toFixed(2)} MB, ${inspected.jointCount} bones, LODs ${inspected.lods.high.triangles}/${inspected.lods.medium.triangles}/${inspected.lods.low.triangles} tris, ${inspected.clips.length} clips. Total character manifest models: ${entries.characters.length}.`,
     )
   } else {
     console.log(

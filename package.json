@@ -11,6 +11,7 @@
     "validate:plugins": "node scripts/validate-plugins.mjs",
     "pull:glbs": "node scripts/pull-glbs.mjs",
     "pack:model": "node scripts/pack-model.mjs",
+    "pack:building": "node scripts/pack-building.mjs",
     "attach:weapon": "node scripts/attach-weapon.mjs",
     "cutout:ref": "node scripts/cutout-reference.mjs",
     "build": "node scripts/build-manifest.mjs && tsc -b && vite build",

@@ -56,7 +56,10 @@ function serveAndCopyModelsPlugin(): Plugin {
     closeBundle() {
       if (!existsSync(MODELS_DIR)) return
       const dest = path.join(outDir, 'models')
-      cpSync(MODELS_DIR, dest, { recursive: true })
+      cpSync(MODELS_DIR, dest, {
+        recursive: true,
+        filter: (src) => !/\.blend\d*$/i.test(src),
+      })
     },
   }
 }

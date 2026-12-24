@@ -122,7 +122,7 @@ async function main() {
 
   const targetGlb = rawGlbFlag
     ? path.resolve(rawGlbFlag)
-    : path.join(REPO_ROOT, 'models', slug, `${slug}.glb`)
+    : path.join(REPO_ROOT, 'models', 'characters', slug, `${slug}.glb`)
   if (!existsSync(targetGlb)) {
     console.error(`Missing target GLB: ${targetGlb}`)
     process.exit(1)
@@ -220,7 +220,7 @@ async function main() {
   const inspected = inspectGlbFile(targetGlb)
 
   if (slug) {
-    const metaPath = path.join(REPO_ROOT, 'models', slug, 'meta.json')
+    const metaPath = path.join(REPO_ROOT, 'models', 'characters', slug, 'meta.json')
     if (existsSync(metaPath)) {
       const meta = JSON.parse(readFileSync(metaPath, 'utf8'))
       const existing = Array.isArray(meta.attachments) ? meta.attachments : []
@@ -277,7 +277,7 @@ async function main() {
   if (!skipManifest) {
     const entries = rebuildManifest({ checkOnly: false })
     console.log(
-      `Updated ${slug ?? path.basename(targetGlb)}: ${(inspected.fileSizeBytes / (1024 * 1024)).toFixed(2)} MB, ${inspected.jointCount} bones, LODs ${inspected.lods.high.triangles}/${inspected.lods.medium.triangles}/${inspected.lods.low.triangles} tris, ${inspected.clips.length} clips. Total manifest models: ${entries.length}.`,
+      `Updated ${slug ?? path.basename(targetGlb)}: ${(inspected.fileSizeBytes / (1024 * 1024)).toFixed(2)} MB, ${inspected.jointCount} bones, LODs ${inspected.lods.high.triangles}/${inspected.lods.medium.triangles}/${inspected.lods.low.triangles} tris, ${inspected.clips.length} clips. Total character manifest models: ${entries.characters.length}.`,
     )
   } else {
     console.log(

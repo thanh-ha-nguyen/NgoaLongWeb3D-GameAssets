@@ -1,15 +1,19 @@
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const SCRIPTS_DIR = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(SCRIPTS_DIR, '..')
 const MODELS_DIR = path.join(REPO_ROOT, 'models')
-const MANIFEST_PATH = path.join(MODELS_DIR, 'manifest.json')
+const CHARACTERS_DIR = path.join(MODELS_DIR, 'characters')
+const CHARACTERS_MANIFEST_PATH = path.join(CHARACTERS_DIR, 'manifest.json')
+const BUILDINGS_DIR = path.join(MODELS_DIR, 'buildings')
+const BUILDINGS_MANIFEST_PATH = path.join(BUILDINGS_DIR, 'manifest.json')
 
 const GLB_MAGIC = 0x46546c67
 const GLB_JSON_CHUNK = 0x4e4f534a
 const REQUIRED_CATEGORIES = ['Idle', 'Move', 'Attack', 'Skill', 'Hit', 'Death']
+const BUILDING_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export const TROOP_TYPE_LABELS = {
   '01': { vi: 'Bộ Binh', en: 'Infantry' },
@@ -19,7 +23,7 @@ export const TROOP_TYPE_LABELS = {
   '05': { vi: 'Mưu Sĩ', en: 'Strategist' },
 }
 
-export function inspectGlbFile(glbPath) {
+function parseGlbJson(glbPath) {
   const buf = readFileSync(glbPath)
   if (buf.byteLength < 20) {
     throw new Error(`${glbPath} is too small (${buf.byteLength} bytes) to be a valid GLB.`)
@@ -36,8 +40,60 @@ export function inspectGlbFile(glbPath) {
   if (chunkType !== GLB_JSON_CHUNK || 20 + chunkLen > buf.byteLength) {
     throw new Error(`${glbPath} has an invalid glTF2 JSON chunk header.`)
   }
+  return {
+    fileSizeBytes: statSync(glbPath).size,
+    gltf: JSON.parse(buf.subarray(20, 20 + chunkLen).toString('utf8')),
+  }
+}
 
-  const gltf = JSON.parse(buf.subarray(20, 20 + chunkLen).toString('utf8'))
+function resolveLodTierFromName(name) {
+  if (name === 'LOD0_High' || name.startsWith('LOD0_')) return 'high'
+  if (name === 'LOD1_Medium' || name.startsWith('LOD1_')) return 'medium'
+  if (name === 'LOD2_Low' || name.startsWith('LOD2_')) return 'low'
+  return null
+}
+
+function countMeshPrimitivesGeometry(mesh, accessors) {
+  let vertices = 0
+  let triangles = 0
+  for (const prim of mesh?.primitives ?? []) {
+    const posAccessor = prim?.attributes?.POSITION
+    const primVerts = typeof posAccessor === 'number' ? (accessors[posAccessor]?.count ?? 0) : 0
+    const primTris =
+      typeof prim?.indices === 'number'
+        ? Math.round((accessors[prim.indices]?.count ?? 0) / 3)
+        : Math.round(primVerts / 3)
+    vertices += primVerts
+    triangles += primTris
+  }
+  return { vertices, triangles }
+}
+
+function extractBuildingPartLabel(nodeName) {
+  if (/Snow_?Courtyard/i.test(nodeName)) return 'SnowCourtyard'
+  if (/Snow_?Core/i.test(nodeName) || /Snow/i.test(nodeName)) return 'SnowCore'
+  if (/Courtyard/i.test(nodeName)) return 'Courtyard'
+  if (/Core/i.test(nodeName)) return 'Core'
+  return null
+}
+
+function assertStrictlyDecreasingLods(lods, label) {
+  if (!lods?.high || !lods?.medium || !lods?.low) {
+    throw new Error(`${label} must contain LOD0_High, LOD1_Medium, and LOD2_Low tiers.`)
+  }
+  if (!(
+    lods.high.triangles > lods.medium.triangles &&
+    lods.medium.triangles > lods.low.triangles &&
+    lods.low.triangles > 0
+  )) {
+    throw new Error(
+      `${label} LOD triangle counts must decrease strictly (high > medium > low > 0), got ${lods.high.triangles}/${lods.medium.triangles}/${lods.low.triangles}`,
+    )
+  }
+}
+
+export function inspectGlbFile(glbPath) {
+  const { fileSizeBytes, gltf } = parseGlbJson(glbPath)
   const accessors = gltf.accessors ?? []
   const meshes = gltf.meshes ?? []
   const nodes = gltf.nodes ?? []
@@ -73,20 +129,7 @@ export function inspectGlbFile(glbPath) {
     lodStats[tier] = { vertices, triangles }
   }
 
-  if (!lodStats.high || !lodStats.medium || !lodStats.low) {
-    throw new Error(
-      `${glbPath} must contain LOD0_High, LOD1_Medium, and LOD2_Low mesh nodes. Found: ${Object.keys(lodStats).join(', ')}`,
-    )
-  }
-  if (!(
-    lodStats.high.triangles > lodStats.medium.triangles &&
-    lodStats.medium.triangles > lodStats.low.triangles &&
-    lodStats.low.triangles > 0
-  )) {
-    throw new Error(
-      `${glbPath} LOD triangle counts must decrease strictly (high > medium > low > 0), got ${lodStats.high.triangles}/${lodStats.medium.triangles}/${lodStats.low.triangles}`,
-    )
-  }
+  assertStrictlyDecreasingLods(lodStats, glbPath)
 
   const clips = animations.map((a) => a.name ?? '').filter(Boolean)
   for (const category of REQUIRED_CATEGORIES) {
@@ -105,10 +148,91 @@ export function inspectGlbFile(glbPath) {
   }
 
   return {
-    fileSizeBytes: statSync(glbPath).size,
+    fileSizeBytes,
     jointCount,
     lods: lodStats,
     clips,
+  }
+}
+
+const BUILDING_LOD_TIERS = ['high', 'medium', 'low']
+const BUILDING_LOD_PREFIX_BY_TIER = {
+  high: 'LOD0',
+  medium: 'LOD1',
+  low: 'LOD2',
+}
+
+export function inspectBuildingTierGlb(glbPath, expectedTier) {
+  const { fileSizeBytes, gltf } = parseGlbJson(glbPath)
+  const accessors = gltf.accessors ?? []
+  const meshes = gltf.meshes ?? []
+  const nodes = gltf.nodes ?? []
+  const extensionsUsed = gltf.extensionsUsed ?? []
+
+  if (!extensionsUsed.includes('EXT_meshopt_compression')) {
+    throw new Error(`${glbPath} must use EXT_meshopt_compression for progressive building LODs.`)
+  }
+  if (!extensionsUsed.includes('EXT_texture_webp')) {
+    throw new Error(`${glbPath} must use EXT_texture_webp for embedded WebP PBR textures.`)
+  }
+  if ((gltf.images?.length ?? 0) < 1 || (gltf.textures?.length ?? 0) < 1) {
+    throw new Error(`${glbPath} must embed at least 1 PBR texture image and texture entry.`)
+  }
+
+  const parentIndex = new Map()
+  nodes.forEach((node, idx) => {
+    for (const childIdx of node.children ?? []) {
+      parentIndex.set(childIdx, idx)
+    }
+  })
+
+  let vertices = 0
+  let triangles = 0
+  let matchingMeshCount = 0
+  const partSet = new Set()
+  let hasSnow = false
+  let hasCourtyard = false
+
+  nodes.forEach((node, idx) => {
+    if (typeof node.mesh !== 'number') return
+    const name = node.name ?? ''
+    let tier = resolveLodTierFromName(name)
+    let cursor = parentIndex.get(idx)
+    while (!tier && cursor !== undefined) {
+      tier = resolveLodTierFromName(nodes[cursor]?.name ?? '')
+      cursor = parentIndex.get(cursor)
+    }
+    if (tier && tier !== expectedTier) {
+      throw new Error(
+        `${glbPath} expected only ${BUILDING_LOD_PREFIX_BY_TIER[expectedTier]} (${expectedTier}) meshes, found "${name}" (${tier}).`,
+      )
+    }
+    if (tier !== expectedTier) return
+
+    matchingMeshCount += 1
+    const counts = countMeshPrimitivesGeometry(meshes[node.mesh], accessors)
+    vertices += counts.vertices
+    triangles += counts.triangles
+
+    if (/Snow/i.test(name)) hasSnow = true
+    if (/Courtyard/i.test(name)) hasCourtyard = true
+    const partLabel = extractBuildingPartLabel(name)
+    if (partLabel) partSet.add(partLabel)
+  })
+
+  if (matchingMeshCount === 0 || triangles <= 0) {
+    throw new Error(
+      `${glbPath} contains no ${BUILDING_LOD_PREFIX_BY_TIER[expectedTier]} (${expectedTier}) mesh geometry.`,
+    )
+  }
+
+  return {
+    fileSizeBytes,
+    vertices,
+    triangles,
+    hasSnow,
+    hasCourtyard,
+    parts: Array.from(partSet).sort(),
   }
 }
 
@@ -126,18 +250,7 @@ function validateMetaOnly(meta, metaPath) {
     throw new Error(`${metaPath} must specify "boneCount" >= 1.`)
   }
   const lods = meta.lods
-  if (!lods?.high || !lods?.medium || !lods?.low) {
-    throw new Error(`${metaPath} must specify lods.high, lods.medium, and lods.low.`)
-  }
-  if (!(
-    lods.high.triangles > lods.medium.triangles &&
-    lods.medium.triangles > lods.low.triangles &&
-    lods.low.triangles > 0
-  )) {
-    throw new Error(
-      `${metaPath} LOD triangle counts must decrease strictly (high > medium > low > 0), got ${lods.high.triangles}/${lods.medium.triangles}/${lods.low.triangles}`,
-    )
-  }
+  assertStrictlyDecreasingLods(lods, metaPath)
   const clips = Array.isArray(meta.clips) ? meta.clips.filter(Boolean) : []
   for (const category of REQUIRED_CATEGORIES) {
     const matching = clips.filter(
@@ -150,12 +263,66 @@ function validateMetaOnly(meta, metaPath) {
   return { fileSizeBytes, jointCount, lods, clips, glbDriveId }
 }
 
-export function rebuildManifest({ checkOnly = false, requireGlbs = false } = {}) {
-  if (!existsSync(MODELS_DIR)) {
-    throw new Error(`Missing models directory at ${MODELS_DIR}`)
+function validateBuildingTierMetaOnly(meta, tier, metaPath) {
+  const tierMeta = meta?.lods?.[tier]
+  if (!tierMeta || typeof tierMeta !== 'object') {
+    throw new Error(`${metaPath} is missing "lods.${tier}" metadata.`)
+  }
+  const glbDriveId = typeof tierMeta.glbDriveId === 'string' ? tierMeta.glbDriveId.trim() : ''
+  if (!glbDriveId) {
+    throw new Error(
+      `${metaPath} is missing required "lods.${tier}.glbDriveId" (GLB is not present locally).`,
+    )
+  }
+  const fileSizeBytes = Number(tierMeta.fileSizeBytes)
+  if (!Number.isFinite(fileSizeBytes) || fileSizeBytes <= 0) {
+    throw new Error(`${metaPath} must specify positive "lods.${tier}.fileSizeBytes".`)
+  }
+  const vertices = Number(tierMeta.vertices)
+  const triangles = Number(tierMeta.triangles)
+  if (
+    !Number.isFinite(vertices) ||
+    vertices <= 0 ||
+    !Number.isFinite(triangles) ||
+    triangles <= 0
+  ) {
+    throw new Error(
+      `${metaPath} must specify positive "vertices" and "triangles" for lods.${tier}.`,
+    )
+  }
+  return {
+    fileSizeBytes,
+    vertices,
+    triangles,
+    glbDriveId,
+  }
+}
+
+function writeOrCheckManifest(manifestPath, entries, checkOnly, label) {
+  const nextJson = `${JSON.stringify(entries, null, 2).replace(
+    /"(footprint|parts)": \[\s*([^\]]+?)\s*\]/g,
+    (_, key, inner) => `"${key}": [${inner.replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ')}]`,
+  )}\n`
+  if (checkOnly) {
+    if (!existsSync(manifestPath)) {
+      throw new Error(`${label} is missing. Run "pnpm build:manifest".`)
+    }
+    const currentJson = readFileSync(manifestPath, 'utf8')
+    if (currentJson !== nextJson) {
+      throw new Error(`${label} is out of date. Run "pnpm build:manifest".`)
+    }
+  } else {
+    mkdirSync(path.dirname(manifestPath), { recursive: true })
+    writeFileSync(manifestPath, nextJson, 'utf8')
+  }
+}
+
+export function rebuildCharacterManifest({ checkOnly = false, requireGlbs = false } = {}) {
+  if (!existsSync(CHARACTERS_DIR)) {
+    throw new Error(`Missing characters directory at ${CHARACTERS_DIR}`)
   }
 
-  const slugs = readdirSync(MODELS_DIR, { withFileTypes: true })
+  const slugs = readdirSync(CHARACTERS_DIR, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort()
@@ -164,10 +331,10 @@ export function rebuildManifest({ checkOnly = false, requireGlbs = false } = {})
   for (const slug of slugs) {
     if (!/^\d{8}$/.test(slug)) {
       throw new Error(
-        `Model folder "${slug}" must follow the 8-digit <TT><LL><NNNN> naming format.`,
+        `Character model folder "${slug}" must follow the 8-digit <TT><LL><NNNN> naming format.`,
       )
     }
-    const modelDir = path.join(MODELS_DIR, slug)
+    const modelDir = path.join(CHARACTERS_DIR, slug)
     const glbPath = path.join(modelDir, `${slug}.glb`)
     const metaPath = path.join(modelDir, 'meta.json')
 
@@ -198,8 +365,8 @@ export function rebuildManifest({ checkOnly = false, requireGlbs = false } = {})
 
     entries.push({
       id: slug,
-      glbPath: `/models/${slug}/${slug}.glb`,
-      relativeGlbPath: `models/${slug}/${slug}.glb`,
+      glbPath: `/models/characters/${slug}/${slug}.glb`,
+      relativeGlbPath: `models/characters/${slug}/${slug}.glb`,
       ...(glbDriveId ? { glbDriveId } : {}),
       troopType,
       troopLevel,
@@ -220,29 +387,139 @@ export function rebuildManifest({ checkOnly = false, requireGlbs = false } = {})
     })
   }
 
-  const nextJson = `${JSON.stringify(entries, null, 2)}\n`
-  if (checkOnly) {
-    if (!existsSync(MANIFEST_PATH)) {
-      throw new Error('models/manifest.json is missing. Run "pnpm build:manifest".')
+  writeOrCheckManifest(
+    CHARACTERS_MANIFEST_PATH,
+    entries,
+    checkOnly,
+    'models/characters/manifest.json',
+  )
+  return entries
+}
+
+export function rebuildBuildingManifest({ checkOnly = false, requireGlbs = false } = {}) {
+  const entries = []
+  if (existsSync(BUILDINGS_DIR)) {
+    const slugs = readdirSync(BUILDINGS_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort()
+
+    for (const slug of slugs) {
+      if (!BUILDING_SLUG_RE.test(slug)) {
+        throw new Error(
+          `Building model folder "${slug}" must use kebab-case (lowercase letters, digits, hyphens).`,
+        )
+      }
+      const modelDir = path.join(BUILDINGS_DIR, slug)
+      const metaPath = path.join(modelDir, 'meta.json')
+
+      if (!existsSync(metaPath)) {
+        throw new Error(`Missing metadata file: ${path.relative(REPO_ROOT, metaPath)}`)
+      }
+
+      const relMetaPath = path.relative(REPO_ROOT, metaPath)
+      const meta = JSON.parse(readFileSync(metaPath, 'utf8'))
+      const buildingId = typeof meta.buildingId === 'string' ? meta.buildingId.trim() : ''
+      if (!buildingId) {
+        throw new Error(`${relMetaPath} must specify non-empty "buildingId".`)
+      }
+
+      const lods = {}
+      const partSet = new Set(Array.isArray(meta.parts) ? meta.parts.filter(Boolean) : [])
+      let hasSnow = Boolean(meta.hasSnow)
+      let hasCourtyard = Boolean(meta.hasCourtyard)
+
+      for (const tier of BUILDING_LOD_TIERS) {
+        const tierGlbPath = path.join(modelDir, `${slug}.${tier}.glb`)
+        const hasLocalTierGlb = existsSync(tierGlbPath)
+        if (!hasLocalTierGlb && requireGlbs) {
+          throw new Error(
+            `Missing packed building GLB file: ${path.relative(REPO_ROOT, tierGlbPath)}. Run "pnpm pull:glbs".`,
+          )
+        }
+        const inspected = hasLocalTierGlb
+          ? inspectBuildingTierGlb(tierGlbPath, tier)
+          : validateBuildingTierMetaOnly(meta, tier, relMetaPath)
+
+        const metaDriveId =
+          typeof meta?.lods?.[tier]?.glbDriveId === 'string'
+            ? meta.lods[tier].glbDriveId.trim()
+            : ''
+        const glbDriveId = metaDriveId || inspected.glbDriveId || undefined
+
+        lods[tier] = {
+          glbPath: `/models/buildings/${slug}/${slug}.${tier}.glb`,
+          relativeGlbPath: `models/buildings/${slug}/${slug}.${tier}.glb`,
+          ...(glbDriveId ? { glbDriveId } : {}),
+          fileSizeBytes: inspected.fileSizeBytes,
+          vertices: inspected.vertices,
+          triangles: inspected.triangles,
+        }
+
+        if (hasLocalTierGlb) {
+          if (inspected.hasSnow) hasSnow = true
+          if (inspected.hasCourtyard) hasCourtyard = true
+          for (const p of inspected.parts) partSet.add(p)
+        }
+      }
+
+      assertStrictlyDecreasingLods(lods, relMetaPath)
+
+      const blendDriveId =
+        typeof meta.blendDriveId === 'string' && meta.blendDriveId.trim()
+          ? meta.blendDriveId.trim()
+          : undefined
+      const rawFootprint = Array.isArray(meta.footprint) ? meta.footprint : [1, 1]
+      const footprint = [Number(rawFootprint[0]) || 1, Number(rawFootprint[1]) || 1]
+
+      entries.push({
+        id: slug,
+        buildingId,
+        nameVi: typeof meta.nameVi === 'string' && meta.nameVi.trim() ? meta.nameVi.trim() : slug,
+        nameEn: typeof meta.nameEn === 'string' && meta.nameEn.trim() ? meta.nameEn.trim() : slug,
+        titleVi:
+          typeof meta.titleVi === 'string' && meta.titleVi.trim()
+            ? meta.titleVi.trim()
+            : 'Kiến Trúc 3D',
+        titleEn:
+          typeof meta.titleEn === 'string' && meta.titleEn.trim()
+            ? meta.titleEn.trim()
+            : '3D Building',
+        footprint,
+        hasSnow,
+        hasCourtyard,
+        parts: Array.from(partSet).sort(),
+        ...(blendDriveId ? { blendDriveId } : {}),
+        lods,
+      })
     }
-    const currentJson = readFileSync(MANIFEST_PATH, 'utf8')
-    if (currentJson !== nextJson) {
-      throw new Error('models/manifest.json is out of date. Run "pnpm build:manifest".')
-    }
-  } else {
-    writeFileSync(MANIFEST_PATH, nextJson, 'utf8')
   }
 
+  writeOrCheckManifest(
+    BUILDINGS_MANIFEST_PATH,
+    entries,
+    checkOnly,
+    'models/buildings/manifest.json',
+  )
   return entries
+}
+
+export function rebuildManifest({ checkOnly = false, requireGlbs = false } = {}) {
+  if (!existsSync(MODELS_DIR)) {
+    throw new Error(`Missing models directory at ${MODELS_DIR}`)
+  }
+  const characters = rebuildCharacterManifest({ checkOnly, requireGlbs })
+  const buildings = rebuildBuildingManifest({ checkOnly, requireGlbs })
+  return { characters, buildings }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const checkOnly = process.argv.includes('--check')
   const requireGlbs = process.argv.includes('--require-glbs')
-  const entries = rebuildManifest({ checkOnly, requireGlbs })
+  const result = rebuildManifest({ checkOnly, requireGlbs })
   console.log(
     checkOnly
-      ? `Validated ${entries.length} model(s) and models/manifest.json${requireGlbs ? ' (with local GLBs)' : ''}.`
-      : `Built models/manifest.json with ${entries.length} model(s).`,
+      ? `Validated ${result.characters.length} character(s) and ${result.buildings.length} building(s) manifests${requireGlbs ? ' (with local GLBs)' : ''}.`
+      : `Built manifests: ${result.characters.length} character(s) (models/characters/manifest.json), ${result.buildings.length} building(s) (models/buildings/manifest.json).`,
   )
 }
