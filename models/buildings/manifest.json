@@ -39,6 +39,45 @@
     }
   },
   {
+    "id": "barracks",
+    "buildingId": "barracks",
+    "nameVi": "Doanh Trại",
+    "nameEn": "Barracks",
+    "titleVi": "Chiêu Binh Huấn Luyện",
+    "titleEn": "Troop Recruitment Camp",
+    "footprint": [3.1, 2.9],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1_EjOwiYj4d-RGq8ESqL2DMhyRQHVI8P6",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/barracks/barracks.high.glb",
+        "relativeGlbPath": "models/buildings/barracks/barracks.high.glb",
+        "glbDriveId": "1pchodQApoq_txUWf2HGxDjIksrYjyF27",
+        "fileSizeBytes": 1750280,
+        "vertices": 32349,
+        "triangles": 16633
+      },
+      "medium": {
+        "glbPath": "/models/buildings/barracks/barracks.medium.glb",
+        "relativeGlbPath": "models/buildings/barracks/barracks.medium.glb",
+        "glbDriveId": "1eK8Dh3zbMyYMXbWrCvuDP9WROuvV97lq",
+        "fileSizeBytes": 537124,
+        "vertices": 13857,
+        "triangles": 7331
+      },
+      "low": {
+        "glbPath": "/models/buildings/barracks/barracks.low.glb",
+        "relativeGlbPath": "models/buildings/barracks/barracks.low.glb",
+        "glbDriveId": "1_UH7GSucah78DZ_n3zK0F4H0htlcvSA5",
+        "fileSizeBytes": 164432,
+        "vertices": 5282,
+        "triangles": 2463
+      }
+    }
+  },
+  {
     "id": "main-hall",
     "buildingId": "main-hall",
     "nameVi": "Thành Chính",
