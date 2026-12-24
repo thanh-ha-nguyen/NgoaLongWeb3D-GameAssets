@@ -31,6 +31,7 @@ import {
   type AssetClipId,
   type AssetManifestEntry,
   type BuildingManifestEntry,
+  type EnvironmentManifestEntry,
   type LodTier,
   type MeshStats,
   type StudioBgMode,
@@ -125,7 +126,7 @@ function parseInitialQuery(): {
   const params = new URLSearchParams(window.location.search)
   const rawCat = params.get('category')
   const categoryParam: AssetCategory | null =
-    rawCat === 'buildings' || rawCat === 'characters' ? rawCat : null
+    rawCat === 'buildings' || rawCat === 'environment' || rawCat === 'characters' ? rawCat : null
   const rawClip = params.get('clip') as AssetClipId | null
   const clip: AssetClipId =
     rawClip && (rawClip === 't-pose' || rawClip in ASSET_CLIP_BY_ID) ? rawClip : 'Idle_1'
@@ -153,6 +154,9 @@ export function AssetStudio() {
 
   const [characterManifest, setCharacterManifest] = useState<AssetManifestEntry[] | null>(null)
   const [buildingManifest, setBuildingManifest] = useState<BuildingManifestEntry[] | null>(null)
+  const [environmentManifest, setEnvironmentManifest] = useState<EnvironmentManifestEntry[] | null>(
+    null,
+  )
   const [manifestError, setManifestError] = useState<string | null>(null)
   const [category, setCategory] = useState<AssetCategory>(initial.categoryParam ?? 'characters')
   const [selectedModelId, setSelectedModelId] = useState<string>(initial.modelId ?? '')
@@ -202,19 +206,31 @@ export function AssetStudio() {
     const fetchBuildings = fetch(`${base}models/buildings/manifest.json`).then((res) =>
       res.ok ? (res.json() as Promise<BuildingManifestEntry[]>) : [],
     )
+    const fetchEnvironment = fetch(`${base}models/environment/manifest.json`).then((res) =>
+      res.ok ? (res.json() as Promise<EnvironmentManifestEntry[]>) : [],
+    )
 
-    Promise.all([fetchCharacters, fetchBuildings])
-      .then(([characters, buildings]) => {
+    Promise.all([fetchCharacters, fetchBuildings, fetchEnvironment])
+      .then(([characters, buildings, environment]) => {
         if (cancelled) return
         setCharacterManifest(characters)
         setBuildingManifest(buildings)
+        setEnvironmentManifest(environment)
 
         const requestedId = initial.modelId
-        if (initial.categoryParam === 'buildings') {
+        if (initial.categoryParam === 'environment') {
+          setCategory('environment')
+          setSelectedModelId((prev) =>
+            environment.some((e) => e.id === prev) ? prev : (environment[0]?.id ?? ''),
+          )
+        } else if (initial.categoryParam === 'buildings') {
           setCategory('buildings')
           setSelectedModelId((prev) =>
             buildings.some((e) => e.id === prev) ? prev : (buildings[0]?.id ?? ''),
           )
+        } else if (requestedId && environment.some((e) => e.id === requestedId)) {
+          setCategory('environment')
+          setSelectedModelId(requestedId)
         } else if (requestedId && buildings.some((e) => e.id === requestedId)) {
           setCategory('buildings')
           setSelectedModelId(requestedId)
@@ -226,6 +242,9 @@ export function AssetStudio() {
         } else if (buildings.length > 0) {
           setCategory('buildings')
           setSelectedModelId(buildings[0].id)
+        } else if (environment.length > 0) {
+          setCategory('environment')
+          setSelectedModelId(environment[0].id)
         }
       })
       .catch((err: unknown) => {
@@ -233,6 +252,7 @@ export function AssetStudio() {
           setManifestError(err instanceof Error ? err.message : String(err))
           setCharacterManifest([])
           setBuildingManifest([])
+          setEnvironmentManifest([])
         }
       })
 
@@ -241,7 +261,8 @@ export function AssetStudio() {
     }
   }, [initial.categoryParam, initial.modelId])
 
-  const manifestsLoaded = characterManifest !== null && buildingManifest !== null
+  const manifestsLoaded =
+    characterManifest !== null && buildingManifest !== null && environmentManifest !== null
 
   const selectedCharacter = useMemo(
     () =>
@@ -253,22 +274,27 @@ export function AssetStudio() {
     [category, characterManifest, selectedModelId],
   )
 
-  const selectedBuilding = useMemo(
+  const selectedTieredAsset = useMemo(
     () =>
       category === 'buildings'
         ? (buildingManifest?.find((e) => e.id === selectedModelId) ?? buildingManifest?.[0] ?? null)
-        : null,
-    [category, buildingManifest, selectedModelId],
+        : category === 'environment'
+          ? (environmentManifest?.find((e) => e.id === selectedModelId) ??
+            environmentManifest?.[0] ??
+            null)
+          : null,
+    [category, buildingManifest, environmentManifest, selectedModelId],
   )
 
-  const activeEntry = category === 'buildings' ? selectedBuilding : selectedCharacter
+  const isTieredCategory = category === 'buildings' || category === 'environment'
+  const activeEntry = isTieredCategory ? selectedTieredAsset : selectedCharacter
 
   const glbUrl = useMemo(() => {
-    if (category === 'buildings') {
-      return selectedBuilding ? resolveBuildingTierGlbUrl(selectedBuilding, lod) : null
+    if (isTieredCategory) {
+      return selectedTieredAsset ? resolveBuildingTierGlbUrl(selectedTieredAsset, lod) : null
     }
     return selectedCharacter ? resolveModelGlbUrl(selectedCharacter) : null
-  }, [category, selectedBuilding, selectedCharacter, lod])
+  }, [isTieredCategory, selectedTieredAsset, selectedCharacter, lod])
 
   const handleStatsReady = useCallback((stats: MeshStats) => setActiveStats(stats), [])
   const handleLodStatsReady = useCallback(
@@ -314,7 +340,11 @@ export function AssetStudio() {
     setHasHandSide({ left: false, right: false })
     setPanelOpen(true)
     const nextList =
-      nextCategory === 'buildings' ? (buildingManifest ?? []) : (characterManifest ?? [])
+      nextCategory === 'environment'
+        ? (environmentManifest ?? [])
+        : nextCategory === 'buildings'
+          ? (buildingManifest ?? [])
+          : (characterManifest ?? [])
     const nextId = nextList[0]?.id ?? ''
     setSelectedModelId(nextId)
     syncUrlParams(nextCategory, nextId)
@@ -405,7 +435,11 @@ export function AssetStudio() {
   const isTransparentCheckers = bg === 'transparent'
   const availableClipSet = useMemo(() => new Set(availableClips), [availableClips])
   const currentList =
-    category === 'buildings' ? (buildingManifest ?? []) : (characterManifest ?? [])
+    category === 'environment'
+      ? (environmentManifest ?? [])
+      : category === 'buildings'
+        ? (buildingManifest ?? [])
+        : (characterManifest ?? [])
 
   return (
     <div
@@ -462,7 +496,7 @@ export function AssetStudio() {
               onBasePropsReady={handleBasePropsReady}
               onHandCurlBaseReady={handleHandCurlBaseReady}
             />
-          ) : glbUrl && category === 'buildings' ? (
+          ) : glbUrl && isTieredCategory ? (
             <PackedGlbBuilding
               key={glbUrl}
               glbUrl={glbUrl}
@@ -572,6 +606,23 @@ export function AssetStudio() {
                 }}
               >
                 Buildings ({buildingManifest?.length ?? 0})
+              </button>
+              <button
+                type="button"
+                aria-pressed={category === 'environment'}
+                onClick={() => handleSelectCategory('environment')}
+                style={{
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  borderRadius: '6px',
+                  padding: '4px 8px',
+                  cursor: 'pointer',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  background: category === 'environment' ? '#5ee898' : 'rgba(255,255,255,0.08)',
+                  color: category === 'environment' ? '#0b1811' : '#eef2f9',
+                }}
+              >
+                Environment ({environmentManifest?.length ?? 0})
               </button>
             </div>
             <label
@@ -753,7 +804,7 @@ export function AssetStudio() {
                   color: panelOpen ? '#0b1811' : '#eef2f9',
                 }}
               >
-                {category === 'buildings' ? 'Inspector' : 'Animations'}
+                {isTieredCategory ? 'Inspector' : 'Animations'}
               </button>
             ) : null}
             {canShowTuner ? (
@@ -986,8 +1037,8 @@ export function AssetStudio() {
           </div>
         ) : null}
 
-        {/* Left Building Inspector Panel */}
-        {selectedBuilding && panelOpen ? (
+        {/* Left Building / Environment Inspector Panel */}
+        {selectedTieredAsset && panelOpen ? (
           <div
             style={{
               width: 266,
@@ -1004,10 +1055,14 @@ export function AssetStudio() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <strong style={{ color: '#5ee898' }}>Building GLB (Meshopt)</strong>
+              <strong style={{ color: '#5ee898' }}>
+                {category === 'environment'
+                  ? 'Environment Kit GLB (Meshopt)'
+                  : 'Building GLB (Meshopt)'}
+              </strong>
               <span style={{ fontSize: '10px', color: '#9fb0cc' }}>
-                {formatFileSize(selectedBuilding.lods[lod].fileSizeBytes)} ·{' '}
-                {selectedBuilding.footprint[0]}×{selectedBuilding.footprint[1]}
+                {formatFileSize(selectedTieredAsset.lods[lod].fileSizeBytes)} ·{' '}
+                {selectedTieredAsset.footprint[0]}×{selectedTieredAsset.footprint[1]}
               </span>
             </div>
 
@@ -1037,7 +1092,7 @@ export function AssetStudio() {
                   const active = lod === tier.id
                   const tierStats = lodStatsMap?.[tier.id]
                   const tris =
-                    tierStats?.triangleCount || selectedBuilding.lods[tier.id]?.triangles || 0
+                    tierStats?.triangleCount || selectedTieredAsset.lods[tier.id]?.triangles || 0
                   const triBadge =
                     tris > 0 ? `${(tris / 1000).toFixed(tris >= 10000 ? 0 : 1)}k` : null
                   return (
@@ -1064,12 +1119,12 @@ export function AssetStudio() {
               </div>
             </div>
 
-            {selectedBuilding.hasSnow || selectedBuilding.hasCourtyard ? (
+            {selectedTieredAsset.hasSnow || selectedTieredAsset.hasCourtyard ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <span style={{ color: '#f3be4e', fontWeight: 600, fontSize: '11px' }}>
                   Modular Layers
                 </span>
-                {selectedBuilding.hasSnow ? (
+                {selectedTieredAsset.hasSnow ? (
                   <button
                     type="button"
                     aria-pressed={showSnow}
@@ -1092,7 +1147,7 @@ export function AssetStudio() {
                     <span>{showSnow ? 'ON' : 'OFF'}</span>
                   </button>
                 ) : null}
-                {selectedBuilding.hasCourtyard ? (
+                {selectedTieredAsset.hasCourtyard ? (
                   <button
                     type="button"
                     aria-pressed={showCourtyard}
@@ -1139,9 +1194,11 @@ export function AssetStudio() {
             <p style={{ margin: '6px 0 0', color: '#cfd9eb', lineHeight: 1.45 }}>
               {manifestError
                 ? manifestError
-                : category === 'buildings'
-                  ? 'No packed building GLBs are registered yet. Run pnpm pack:building in a feature branch to add your first building asset.'
-                  : 'No packed character GLBs are registered yet. Run pnpm pack:model in a feature branch to add your first troop asset.'}
+                : category === 'environment'
+                  ? 'No packed environment kit GLBs are registered yet. Run pnpm pack:environment in a feature branch to add your first environment kit.'
+                  : category === 'buildings'
+                    ? 'No packed building GLBs are registered yet. Run pnpm pack:building in a feature branch to add your first building asset.'
+                    : 'No packed character GLBs are registered yet. Run pnpm pack:model in a feature branch to add your first troop asset.'}
             </p>
           </div>
         ) : null}
@@ -1202,7 +1259,7 @@ export function AssetStudio() {
               ? ` · ${activeStats.meshCount} mesh · ${activeStats.vertexCount.toLocaleString()} verts · ${activeStats.triangleCount.toLocaleString()} tris · ${activeStats.jointCount} Mixamo bones`
               : ' · Loading Packed GLB...'}
           </div>
-        ) : selectedBuilding ? (
+        ) : selectedTieredAsset ? (
           <div
             style={{
               padding: '6px 10px',
@@ -1213,14 +1270,16 @@ export function AssetStudio() {
             }}
           >
             <strong style={{ color: '#5ee898' }}>
-              {selectedBuilding.id} · {selectedBuilding.nameVi} ({selectedBuilding.nameEn})
+              {selectedTieredAsset.id} · {selectedTieredAsset.nameVi} ({selectedTieredAsset.nameEn})
             </strong>{' '}
-            · {formatFileSize(selectedBuilding.lods[lod].fileSizeBytes)} · {LOD_TIER_LABELS[lod]}
-            {selectedBuilding.hasSnow ? ` · Snow: ${showSnow ? 'ON' : 'OFF'}` : ''}
-            {selectedBuilding.hasCourtyard ? ` · Courtyard: ${showCourtyard ? 'ON' : 'OFF'}` : ''}
+            · {formatFileSize(selectedTieredAsset.lods[lod].fileSizeBytes)} · {LOD_TIER_LABELS[lod]}
+            {selectedTieredAsset.hasSnow ? ` · Snow: ${showSnow ? 'ON' : 'OFF'}` : ''}
+            {selectedTieredAsset.hasCourtyard
+              ? ` · Courtyard: ${showCourtyard ? 'ON' : 'OFF'}`
+              : ''}
             {activeStats
               ? ` · ${activeStats.meshCount} mesh · ${activeStats.vertexCount.toLocaleString()} verts · ${activeStats.triangleCount.toLocaleString()} tris`
-              : ' · Loading Building GLB...'}
+              : ` · Loading ${category === 'environment' ? 'Environment' : 'Building'} GLB...`}
           </div>
         ) : (
           <div />

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { clone as cloneSkeletonScene } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
-export type AssetCategory = 'characters' | 'buildings'
+export type AssetCategory = 'characters' | 'buildings' | 'environment'
 
 export type LodTier = 'high' | 'medium' | 'low'
 
@@ -73,9 +73,8 @@ export interface BuildingLodTierEntry {
   triangles: number
 }
 
-export interface BuildingManifestEntry {
+export interface TieredAssetManifestEntry {
   id: string
-  buildingId: string
   nameVi: string
   nameEn: string
   titleVi: string
@@ -86,6 +85,14 @@ export interface BuildingManifestEntry {
   parts: readonly string[]
   blendDriveId?: string
   lods: Readonly<Record<LodTier, BuildingLodTierEntry>>
+}
+
+export interface BuildingManifestEntry extends TieredAssetManifestEntry {
+  buildingId: string
+}
+
+export interface EnvironmentManifestEntry extends TieredAssetManifestEntry {
+  kitId: string
 }
 
 export interface AssetClipMeta {
@@ -145,7 +152,10 @@ export function resolveModelGlbUrl(
   return `${base}${rel}${versionQuery}`
 }
 
-export function resolveBuildingTierGlbUrl(entry: BuildingManifestEntry, lod: LodTier): string {
+export function resolveBuildingTierGlbUrl(
+  entry: Pick<TieredAssetManifestEntry, 'lods'>,
+  lod: LodTier,
+): string {
   return resolveModelGlbUrl(entry.lods[lod])
 }
 
