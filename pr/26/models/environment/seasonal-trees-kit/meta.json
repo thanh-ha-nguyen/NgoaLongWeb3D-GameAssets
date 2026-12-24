@@ -1,0 +1,34 @@
+{
+  "id": "seasonal-trees-kit",
+  "kitId": "seasonal-trees-kit",
+  "nameVi": "Bộ Cây Bốn Mùa",
+  "nameEn": "Seasonal Trees Kit",
+  "titleVi": "Hoa Anh Đào & Tán Cây",
+  "titleEn": "Blossoms & Canopies",
+  "footprint": [14.6, 4.3],
+  "credits": 20,
+  "blendDriveId": "1sxTNSRkNzO-Ui95qFQ_j9QFTaAnkVp1z",
+  "hasSnow": true,
+  "hasCourtyard": false,
+  "parts": ["Core", "SnowCore"],
+  "lods": {
+    "high": {
+      "fileSizeBytes": 2554816,
+      "vertices": 52533,
+      "triangles": 29061,
+      "glbDriveId": "12mYLOMkQ307WpTZgJlurOYBUA4GBz4hi"
+    },
+    "medium": {
+      "fileSizeBytes": 728856,
+      "vertices": 20861,
+      "triangles": 13465,
+      "glbDriveId": "1NvA8Nny_qv6W3RZa53C-buPf_kH9e5C8"
+    },
+    "low": {
+      "fileSizeBytes": 322936,
+      "vertices": 9152,
+      "triangles": 5155,
+      "glbDriveId": "1gJirwZu-myM60ZowjiLDb9EBNiIK5d4g"
+    }
+  }
+}
