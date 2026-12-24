@@ -271,5 +271,44 @@
         "triangles": 2590
       }
     }
+  },
+  {
+    "id": "trial-tower",
+    "buildingId": "trial-tower",
+    "nameVi": "Tháp Thí Luyện",
+    "nameEn": "Trial Tower",
+    "titleVi": "Bảo Tháp Thí Luyện",
+    "titleEn": "Imperial Trial Tower",
+    "footprint": [2.4, 2.1],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "19Jl-2T11y65rgF5f7SytmxrqdC1k52fK",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/trial-tower/trial-tower.high.glb",
+        "relativeGlbPath": "models/buildings/trial-tower/trial-tower.high.glb",
+        "glbDriveId": "1bpQip9oXx2tKzbuph7wAF5rp6BCQFhwd",
+        "fileSizeBytes": 1943320,
+        "vertices": 26556,
+        "triangles": 13841
+      },
+      "medium": {
+        "glbPath": "/models/buildings/trial-tower/trial-tower.medium.glb",
+        "relativeGlbPath": "models/buildings/trial-tower/trial-tower.medium.glb",
+        "glbDriveId": "1AUCT0UyKP9ieUTA9IZFgGeuYcMc7sZej",
+        "fileSizeBytes": 645592,
+        "vertices": 12940,
+        "triangles": 7401
+      },
+      "low": {
+        "glbPath": "/models/buildings/trial-tower/trial-tower.low.glb",
+        "relativeGlbPath": "models/buildings/trial-tower/trial-tower.low.glb",
+        "glbDriveId": "1SJ2n6bjtD6L4UdSi5PTi2QIWJ8ye0EMT",
+        "fileSizeBytes": 197960,
+        "vertices": 5010,
+        "triangles": 2721
+      }
+    }
   }
 ]
