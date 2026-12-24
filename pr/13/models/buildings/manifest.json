@@ -76,5 +76,44 @@
         "triangles": 3151
       }
     }
+  },
+  {
+    "id": "tavern",
+    "buildingId": "tavern",
+    "nameVi": "Tửu Quán",
+    "nameEn": "Tavern",
+    "titleVi": "Chiêu Mộ Anh Hào",
+    "titleEn": "Hero Recruitment Inn",
+    "footprint": [2.8, 2.3],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "167eaYb075qVlf5Yn8atmCObe8RTmgO7u",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/tavern/tavern.high.glb",
+        "relativeGlbPath": "models/buildings/tavern/tavern.high.glb",
+        "glbDriveId": "1eP1HIrKcpjVG4Z6oVFrEZrx0DVPxV0H9",
+        "fileSizeBytes": 1695632,
+        "vertices": 30421,
+        "triangles": 16357
+      },
+      "medium": {
+        "glbPath": "/models/buildings/tavern/tavern.medium.glb",
+        "relativeGlbPath": "models/buildings/tavern/tavern.medium.glb",
+        "glbDriveId": "1fZMYIbSeLz3wAw9T51MNBnu_XftIw74z",
+        "fileSizeBytes": 526012,
+        "vertices": 12952,
+        "triangles": 7342
+      },
+      "low": {
+        "glbPath": "/models/buildings/tavern/tavern.low.glb",
+        "relativeGlbPath": "models/buildings/tavern/tavern.low.glb",
+        "glbDriveId": "1ODH-wCuvthVPb-GHlcELYjOY3aJplMsL",
+        "fileSizeBytes": 172556,
+        "vertices": 5130,
+        "triangles": 2590
+      }
+    }
   }
 ]
