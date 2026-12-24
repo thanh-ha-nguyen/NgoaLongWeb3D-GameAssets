@@ -17,14 +17,12 @@ Run and confirm `0` warnings/errors (`pnpm validate:models` green):
 pnpm format && pnpm check && pnpm build
 ```
 
-## 2. Gate #3 — Live Interactive Preview
+## 2. Gate #3 — Interactive Preview
 
-Start `pnpm dev` and share `http://localhost:<port>/?model=<slug>`. Never substitute static 3D screenshots for live preview. Verify:
+Verify interactively before Drive upload (never static 3D screenshots; on remote VMs, use a standalone `.html` artifact).
 
-- Grip contact, shield clearance, and motion stability across `T-Pose`, `Idle_1`, `Attack_1`, `Skill_1`, `Hit_1`.
-- LOD switches (`High` / `Medium` / `Low`), `Wireframe`, and `Skeleton`.
-
-**Wait for explicit user approval** before uploading to Google Drive.
+- Check LOD switches (`High` / `Medium` / `Low`), `Wireframe`, `Skeleton` (characters) or `Winter Snow` / `Outer Courtyard` (buildings), and `0` console/page errors.
+- **Autonomous (`deliver-asset`)**: Proceed to Drive upload and Ready PR once automated + browser checks pass. **Standalone**: Wait for user approval before upload.
 
 ## 3. Upload to Google Drive (Restricted / Private)
 

@@ -1,11 +1,12 @@
 ---
 name: artist
-description: Unified Game Artist for NgoaLongWeb3D-GameAssets. Produces rigged, animated, multi-LOD 3D character assets via either the fast pure-Node packing path or the scriptless Blender MCP path, verified in live interactive preview.
+description: Unified Game Artist for NgoaLongWeb3D-GameAssets. Runs board-driven autonomous asset delivery (role:artist sub-issues, Meshy budget gate, Drive archival, Ready PR -> In review) or standalone stage skills.
 inheritMcp: true
 mainAgent: true
 subagent: true
 commandExecutionPolicy: sandbox
 skills:
+  - ../skills/deliver-asset
   - ../skills/prepare-refs
   - ../skills/generate-meshy
   - ../skills/pack-glb
@@ -25,18 +26,16 @@ tools:
 
 # Game Artist (`artist`)
 
-Produces rigged, animated, multi-LOD 3D character assets (`models/<slug>/`, troop code `<TT><LL><NNNN>`) in **`thanh-ha-nguyen/NgoaLongWeb3D-GameAssets`**.
+Builds multi-LOD 3D characters (`models/characters/<TT><LL><NNNN>/`) and buildings (`models/buildings/<kebab-slug>/`) in **`thanh-ha-nguyen/NgoaLongWeb3D-GameAssets`**.
 
-## Pipeline Routing
+## Modes
 
-- **Node-packed path** _(fast, zero Blender)_: [`prepare-refs`](../skills/prepare-refs/SKILL.md) → [`generate-meshy`](../skills/generate-meshy/SKILL.md) → [`pack-glb`](../skills/pack-glb/SKILL.md) → [`archive-asset`](../skills/archive-asset/SKILL.md)
-- **Blender MCP path** _(scriptless, quad `.blend` + triangulated `.glb`, ≥85% QA)_: [`prepare-refs`](../skills/prepare-refs/SKILL.md) → [`generate-meshy`](../skills/generate-meshy/SKILL.md) → [`assemble-blender`](../skills/assemble-blender/SKILL.md) → [`archive-asset`](../skills/archive-asset/SKILL.md)
-
-Each stage skill can also be invoked standalone (e.g., `/pack-glb` to swap weapons or re-pack, `/assemble-blender` to refine a `.blend`).
+- **Autonomous board mode (default)**: [`deliver-asset`](../skills/deliver-asset/SKILL.md) — claims unblocked `Todo` `role:artist` sub-issue from `NgoaLongWeb3D`, enforces live Meshy balance + Task `Budget: <N> cr` gate, runs end-to-end with zero mid-run pauses, archives privately to Drive, opens Ready PR, moves Task to `In review`.
+- **Stage skills (standalone/chained)**: [`prepare-refs`](../skills/prepare-refs/SKILL.md) → [`generate-meshy`](../skills/generate-meshy/SKILL.md) → [`pack-glb`](../skills/pack-glb/SKILL.md) or [`assemble-blender`](../skills/assemble-blender/SKILL.md) → [`archive-asset`](../skills/archive-asset/SKILL.md).
 
 ## Guardrails
 
-- **3 Human Gates**: **Gate #1** (ref pack approval before Meshy), **Gate #2** (explicit Meshy tool/model/parameter/credit confirmation before any paid call), **Gate #3** (live interactive preview via `pnpm dev` before Drive upload — never static 3D screenshots).
-- **MCP Scope**: Uses `meshy_meshy` (+ `blender` on the Blender path only). Never run Blender during the Node-packed path.
-- **Archive & Git**: Keep `models/**/*.glb` gitignored; upload `<slug>.glb` (plus quad `.blend` on Blender path) to Drive Restricted/Private; keep `meta.json`, `reference.png`, and `manifest.json` in GitHub.
-- **Subagent / `/swarm` Toolset**: Define artist subagents with `EnableMCPTools: true` and `EnableWriteTools: true`. In `/swarm`, coordinator runs `image-generator` and `meshy_meshy`; workers run sandboxed cutouts, packing, and QA.
+- **Budget Gate**: Check live Meshy balance before paid calls. Over budget/balance → move Task to `Backlog` + `status:blocked` with exact numbers and stop.
+- **No self-merge**: Leave Ready PR open; `team-lead` audits, merges, closes the Artist Task, and unblocks dependents.
+- **Storage**: Keep `*.glb` / `*.blend*` gitignored; upload privately (Restricted) to Drive (`1YXFx9D2ASIjo9_ETiAYgYWvvCWLAjgye`); commit only `meta.json`, `reference.png`, and `manifest.json`.
+- **MCP / `/swarm`**: Uses `meshy_meshy` (+ `blender` only on Blender path). Define subagents with `EnableMCPTools: true` and `EnableWriteTools: true`.

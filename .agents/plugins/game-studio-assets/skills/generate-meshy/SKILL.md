@@ -9,9 +9,12 @@ description: Credit-gated Meshy 7.5 generation, auto-rigging, 15 combat animatio
 [Gate #2: Confirm Credits] -> Upload (0 cr) -> image_to_3d (30 cr + 20 cr/prop) -> check_rigging (1 cr) -> rig_model (5 cr) -> 15 Clips (45 cr) -> Download / Bridge (0 cr)
 ```
 
-## Gate #2 — Credit Confirmation
+## Gate #2 — Credit Budget Check
 
-Check `get_balance` and obtain **explicit user confirmation** of the exact tools, models, parameters, and credit total before **any** paid `meshy_meshy` call (`81` cr/char = `30+1+5+45`; `+20` cr/prop).
+Check live balance (`get_balance` / `GET /openapi/v2/balance`) before **any** paid call (`81` cr/char = `30+1+5+45`; `+20` cr/prop; `20` cr/building).
+
+- **Autonomous (`deliver-asset`)**: Proceed if `cost <= liveBalance` and `cost <= taskBudget` (optional `Budget: <N> cr` in Task; defaults: `20` cr/building, `101` cr/char). Otherwise mark Task `Backlog` + `status:blocked` and stop.
+- **Standalone/interactive**: Confirm exact tool, model, parameters, and credit total with the user first.
 
 - **Optional 0-cr permission grants**: `mcp(meshy_meshy/get_balance)`, `mcp(meshy_meshy/list_animations)`, `mcp(meshy_meshy/get_task)`, `mcp(meshy_meshy/create_upload)`, `mcp(meshy_meshy/download_model)`.
 - **Native `/swarm`**: Coordinator runs `meshy_meshy` calls (staging inputs in `/tmp/`); batch S3 `PUT`s and downloads into single scripts.
