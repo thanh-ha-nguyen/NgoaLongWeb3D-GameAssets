@@ -1,0 +1,46 @@
+{
+  "id": "05070001",
+  "troopType": "05",
+  "troopLevel": 7,
+  "nameVi": "Cửu U Pháp Tôn",
+  "nameEn": "Nine-Nether Archmage",
+  "titleVi": "Mưu Sĩ · Cấp 7",
+  "titleEn": "Strategist · Lv. 7",
+  "credits": 81,
+  "boneCount": 28,
+  "lods": {
+    "high": {
+      "vertices": 15683,
+      "triangles": 20000
+    },
+    "medium": {
+      "vertices": 8529,
+      "triangles": 9000
+    },
+    "low": {
+      "vertices": 4027,
+      "triangles": 3600
+    }
+  },
+  "clips": [
+    "Idle_1",
+    "Idle_2",
+    "Idle_3",
+    "Move_1",
+    "Move_2",
+    "Attack_1",
+    "Attack_2",
+    "Attack_3",
+    "Skill_1",
+    "Skill_2",
+    "Skill_3",
+    "Hit_1",
+    "Hit_2",
+    "Hit_3",
+    "Death_1",
+    "Death_2",
+    "Death_3"
+  ],
+  "glbDriveId": "18RjwJra3W86ITGYUkoUENjYN6wqrlQEa",
+  "fileSizeBytes": 3452936
+}
