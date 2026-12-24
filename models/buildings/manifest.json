@@ -78,6 +78,45 @@
     }
   },
   {
+    "id": "harbor",
+    "buildingId": "harbor",
+    "nameVi": "Hải Cảng",
+    "nameEn": "Maritime Harbor",
+    "titleVi": "Bến Cảng Giao Thương",
+    "titleEn": "Maritime Trade Harbor",
+    "footprint": [5, 4.84],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "19X0J1PAzzXj6B4eL6T-LBfSTo1sxEuG5",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/harbor/harbor.high.glb",
+        "relativeGlbPath": "models/buildings/harbor/harbor.high.glb",
+        "glbDriveId": "16atEfHLdVgnH6KWBOTl4Gn06MxXfdMwh",
+        "fileSizeBytes": 2080456,
+        "vertices": 26931,
+        "triangles": 14573
+      },
+      "medium": {
+        "glbPath": "/models/buildings/harbor/harbor.medium.glb",
+        "relativeGlbPath": "models/buildings/harbor/harbor.medium.glb",
+        "glbDriveId": "1TA4N21hUmjndkve9vxcebEJqVJRVdeU1",
+        "fileSizeBytes": 638740,
+        "vertices": 13159,
+        "triangles": 7233
+      },
+      "low": {
+        "glbPath": "/models/buildings/harbor/harbor.low.glb",
+        "relativeGlbPath": "models/buildings/harbor/harbor.low.glb",
+        "glbDriveId": "1KHfZodDNtv6Pf6Q5d3az8sIb6mqganID",
+        "fileSizeBytes": 180672,
+        "vertices": 4607,
+        "triangles": 2256
+      }
+    }
+  },
+  {
     "id": "main-hall",
     "buildingId": "main-hall",
     "nameVi": "Thành Chính",
