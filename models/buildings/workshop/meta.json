@@ -1,0 +1,34 @@
+{
+  "id": "workshop",
+  "buildingId": "workshop",
+  "nameVi": "Phường Thủ Công",
+  "nameEn": "Workshop",
+  "titleVi": "Xưởng Chế Tạo",
+  "titleEn": "Artisan Craft Workshop",
+  "footprint": [3.1, 1.67],
+  "credits": 20,
+  "blendDriveId": "1Ke3p2rqXDWzXTnp1n4M6XzkxsDkCOhXG",
+  "hasSnow": true,
+  "hasCourtyard": false,
+  "parts": ["Core", "SnowCore"],
+  "lods": {
+    "high": {
+      "fileSizeBytes": 1687644,
+      "vertices": 28527,
+      "triangles": 15043,
+      "glbDriveId": "1JfkodniarRApOmzRDbH5P-4stvBfWIDr"
+    },
+    "medium": {
+      "fileSizeBytes": 514524,
+      "vertices": 12911,
+      "triangles": 7464,
+      "glbDriveId": "1UxhR6alNaxjBWyLAndNKUCUgVTtjmseT"
+    },
+    "low": {
+      "fileSizeBytes": 159400,
+      "vertices": 4889,
+      "triangles": 2731,
+      "glbDriveId": "14trjJrG3-SziKid3uw13IeRiJWQ4d1SV"
+    }
+  }
+}
