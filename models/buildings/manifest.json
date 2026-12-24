@@ -78,6 +78,45 @@
     }
   },
   {
+    "id": "farmland",
+    "buildingId": "farmland",
+    "nameVi": "Ruộng Đất",
+    "nameEn": "Farmland",
+    "titleVi": "Nông Trại Lương Thảo",
+    "titleEn": "Imperial Grain Farmland",
+    "footprint": [4.4, 3],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1zrKOdAmyZjRLVjuliX5b-3-IwTr-Amvb",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/farmland/farmland.high.glb",
+        "relativeGlbPath": "models/buildings/farmland/farmland.high.glb",
+        "glbDriveId": "16jhV-sEzhkeRxQYQltdan3fxaBNXL35v",
+        "fileSizeBytes": 2120860,
+        "vertices": 31092,
+        "triangles": 16677
+      },
+      "medium": {
+        "glbPath": "/models/buildings/farmland/farmland.medium.glb",
+        "relativeGlbPath": "models/buildings/farmland/farmland.medium.glb",
+        "glbDriveId": "1h_3YpCuY0_9J4SK-tX4AAIIC9aVt903z",
+        "fileSizeBytes": 590028,
+        "vertices": 12723,
+        "triangles": 7445
+      },
+      "low": {
+        "glbPath": "/models/buildings/farmland/farmland.low.glb",
+        "relativeGlbPath": "models/buildings/farmland/farmland.low.glb",
+        "glbDriveId": "1nXvj-JvRqPpBbtiIZS_v7yjuCie88Y8u",
+        "fileSizeBytes": 166004,
+        "vertices": 4658,
+        "triangles": 2646
+      }
+    }
+  },
+  {
     "id": "main-hall",
     "buildingId": "main-hall",
     "nameVi": "Thành Chính",
