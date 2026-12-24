@@ -1,0 +1,41 @@
+[
+  {
+    "id": "wall-kit-4sided",
+    "kitId": "wall-kit-4sided",
+    "nameVi": "Tường Thành 4 Mặt",
+    "nameEn": "4-Sided Curtain Wall Kit",
+    "titleVi": "Thành Lũy Concept B",
+    "titleEn": "Concept B Curtain Wall",
+    "footprint": [28, 22],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1tJ9rc7AnALyzJfIrwkVrUputiostYYL4",
+    "lods": {
+      "high": {
+        "glbPath": "/models/environment/wall-kit-4sided/wall-kit-4sided.high.glb",
+        "relativeGlbPath": "models/environment/wall-kit-4sided/wall-kit-4sided.high.glb",
+        "glbDriveId": "19vSXn7SSQh2AqATmFEKi7shKhtXNriG_",
+        "fileSizeBytes": 2722504,
+        "vertices": 45196,
+        "triangles": 37686
+      },
+      "medium": {
+        "glbPath": "/models/environment/wall-kit-4sided/wall-kit-4sided.medium.glb",
+        "relativeGlbPath": "models/environment/wall-kit-4sided/wall-kit-4sided.medium.glb",
+        "glbDriveId": "1noZYIOJGUUdj5lEXdpn699L6zYaLoNEc",
+        "fileSizeBytes": 911408,
+        "vertices": 32015,
+        "triangles": 17644
+      },
+      "low": {
+        "glbPath": "/models/environment/wall-kit-4sided/wall-kit-4sided.low.glb",
+        "relativeGlbPath": "models/environment/wall-kit-4sided/wall-kit-4sided.low.glb",
+        "glbDriveId": "1mh_Dol1k9wNBEmQ06IEdCV-jYuJyqQlp",
+        "fileSizeBytes": 393888,
+        "vertices": 13297,
+        "triangles": 6283
+      }
+    }
+  }
+]
