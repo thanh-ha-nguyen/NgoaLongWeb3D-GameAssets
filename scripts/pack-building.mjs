@@ -58,7 +58,7 @@ function parseCliFlags(argv) {
 
 function resolveTextureMaxSize(doc, texture, tierConfig) {
   const texName = texture.getName() || ''
-  if (/courtyard|snow/i.test(texName)) {
+  if (/courtyard|snow|secondary/i.test(texName)) {
     return tierConfig.secondaryMaxTex
   }
 
@@ -76,7 +76,10 @@ function resolveTextureMaxSize(doc, texture, tierConfig) {
     }
   }
 
-  if (refMaterials.length > 0 && refMaterials.every((name) => /courtyard|snow/i.test(name))) {
+  if (
+    refMaterials.length > 0 &&
+    refMaterials.every((name) => /courtyard|snow|secondary/i.test(name))
+  ) {
     return tierConfig.secondaryMaxTex
   }
   return tierConfig.coreMaxTex
@@ -162,21 +165,28 @@ function fmtSize(bytes) {
 
 async function main() {
   const flags = parseCliFlags(process.argv.slice(2))
+  const category = (flags.get('category') ?? 'buildings').trim()
+  if (category !== 'buildings' && category !== 'environment') {
+    console.error(`Invalid --category "${category}". Expected "buildings" or "environment".`)
+    process.exit(1)
+  }
+  const isEnv = category === 'environment'
   const slug = flags.get('slug')
   const inputGlb = flags.get('input-glb')
   const refPng = flags.get('ref-png')
   const nameVi = flags.get('name-vi')
   const nameEn = flags.get('name-en')
-  const titleVi = flags.get('title-vi') ?? 'Kiến Trúc 3D'
-  const titleEn = flags.get('title-en') ?? '3D Building'
+  const titleVi = flags.get('title-vi') ?? (isEnv ? 'Cảnh Quan 3D' : 'Kiến Trúc 3D')
+  const titleEn = flags.get('title-en') ?? (isEnv ? '3D Environment Kit' : '3D Building')
   const buildingId = flags.get('building-id') ?? slug
+  const kitId = flags.get('kit-id') ?? slug
   const footprint = parseFootprint(flags.get('footprint'))
-  const credits = Number.parseInt(flags.get('credits') ?? '20', 10)
+  const credits = Number.parseInt(flags.get('credits') ?? (isEnv ? '40' : '20'), 10)
   const skipManifest = flags.get('skip-manifest') === 'true'
 
   if (!slug || !BUILDING_SLUG_RE.test(slug)) {
     console.error(
-      'Usage: pnpm pack:building -- --slug <kebab-slug> --input-glb <path> --ref-png <path> --name-vi <vi> --name-en <en> [--title-vi <vi>] [--title-en <en>] [--building-id <id>] [--footprint 3.9,2.8] [--credits 20] [--skip-manifest]',
+      'Usage: pnpm pack:building -- [--category buildings|environment] --slug <kebab-slug> --input-glb <path> --ref-png <path> --name-vi <vi> --name-en <en> [--title-vi <vi>] [--title-en <en>] [--building-id <id>] [--kit-id <id>] [--footprint 3.9,2.8] [--credits 20] [--skip-manifest]',
     )
     process.exit(1)
   }
@@ -196,7 +206,7 @@ async function main() {
     'meshopt.encoder': MeshoptEncoder,
   })
 
-  const buildingDir = path.join(REPO_ROOT, 'models', 'buildings', slug)
+  const buildingDir = path.join(REPO_ROOT, 'models', category, slug)
   mkdirSync(buildingDir, { recursive: true })
 
   // Remove obsolete legacy single-file combined GLB if present.
@@ -210,7 +220,9 @@ async function main() {
   const prevMeta = existsSync(metaPath) ? JSON.parse(readFileSync(metaPath, 'utf8')) : {}
   const resolvedInputGlb = path.resolve(inputGlb)
 
-  console.log(`Packing building ${slug} (${nameVi} / ${nameEn}) into 3 Meshopt WebP PBR GLBs...`)
+  console.log(
+    `Packing ${isEnv ? 'environment kit' : 'building'} ${slug} (${nameVi} / ${nameEn}) into 3 Meshopt WebP PBR GLBs...`,
+  )
   const lodResults = {}
   const partSet = new Set()
   let hasSnow = false
@@ -267,7 +279,7 @@ async function main() {
     lodResults.low.triangles > 0
   )) {
     throw new Error(
-      `Building ${slug} LOD triangle counts must strictly decrease (high > medium > low > 0).`,
+      `${isEnv ? 'Environment kit' : 'Building'} ${slug} LOD triangle counts must strictly decrease (high > medium > low > 0).`,
     )
   }
 
@@ -285,13 +297,13 @@ async function main() {
 
   const metaJson = {
     id: slug,
-    buildingId,
+    ...(isEnv ? { kitId } : { buildingId }),
     nameVi,
     nameEn,
     titleVi,
     titleEn,
     footprint,
-    credits: Number.isFinite(credits) ? credits : 20,
+    credits: Number.isFinite(credits) ? credits : isEnv ? 40 : 20,
     ...(blendDriveId ? { blendDriveId } : {}),
     hasSnow,
     hasCourtyard,
@@ -303,12 +315,12 @@ async function main() {
   if (!skipManifest) {
     const result = rebuildManifest({ checkOnly: false })
     console.log(
-      `Updated manifests: ${result.buildings.length} building(s) in models/buildings/manifest.json.`,
+      `Updated manifests: ${result.buildings.length} building(s), ${result.environment.length} environment kit(s).`,
     )
   }
 }
 
 main().catch((err) => {
-  console.error('Failed to pack building:', err)
+  console.error('Failed to pack asset:', err)
   process.exit(1)
 })

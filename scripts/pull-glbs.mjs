@@ -12,6 +12,7 @@ const BUILDING_LOD_TIERS = ['low', 'medium', 'high']
 const ASSET_GROUPS = [
   { subdir: 'characters', slugPattern: /^\d{8}$/, tiered: false },
   { subdir: 'buildings', slugPattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, tiered: true },
+  { subdir: 'environment', slugPattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, tiered: true },
 ]
 
 function isValidLocalGlb(glbPath, expectedBytes) {

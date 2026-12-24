@@ -9,6 +9,8 @@ const CHARACTERS_DIR = path.join(MODELS_DIR, 'characters')
 const CHARACTERS_MANIFEST_PATH = path.join(CHARACTERS_DIR, 'manifest.json')
 const BUILDINGS_DIR = path.join(MODELS_DIR, 'buildings')
 const BUILDINGS_MANIFEST_PATH = path.join(BUILDINGS_DIR, 'manifest.json')
+const ENVIRONMENT_DIR = path.join(MODELS_DIR, 'environment')
+const ENVIRONMENT_MANIFEST_PATH = path.join(ENVIRONMENT_DIR, 'manifest.json')
 
 const GLB_MAGIC = 0x46546c67
 const GLB_JSON_CHUNK = 0x4e4f534a
@@ -396,10 +398,21 @@ export function rebuildCharacterManifest({ checkOnly = false, requireGlbs = fals
   return entries
 }
 
-export function rebuildBuildingManifest({ checkOnly = false, requireGlbs = false } = {}) {
+function rebuildTieredManifest({
+  dir,
+  manifestPath,
+  subdir,
+  labelSingular,
+  idField,
+  fallbackIdField,
+  defaultTitleVi,
+  defaultTitleEn,
+  checkOnly = false,
+  requireGlbs = false,
+}) {
   const entries = []
-  if (existsSync(BUILDINGS_DIR)) {
-    const slugs = readdirSync(BUILDINGS_DIR, { withFileTypes: true })
+  if (existsSync(dir)) {
+    const slugs = readdirSync(dir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort()
@@ -407,10 +420,10 @@ export function rebuildBuildingManifest({ checkOnly = false, requireGlbs = false
     for (const slug of slugs) {
       if (!BUILDING_SLUG_RE.test(slug)) {
         throw new Error(
-          `Building model folder "${slug}" must use kebab-case (lowercase letters, digits, hyphens).`,
+          `${labelSingular} model folder "${slug}" must use kebab-case (lowercase letters, digits, hyphens).`,
         )
       }
-      const modelDir = path.join(BUILDINGS_DIR, slug)
+      const modelDir = path.join(dir, slug)
       const metaPath = path.join(modelDir, 'meta.json')
 
       if (!existsSync(metaPath)) {
@@ -419,9 +432,14 @@ export function rebuildBuildingManifest({ checkOnly = false, requireGlbs = false
 
       const relMetaPath = path.relative(REPO_ROOT, metaPath)
       const meta = JSON.parse(readFileSync(metaPath, 'utf8'))
-      const buildingId = typeof meta.buildingId === 'string' ? meta.buildingId.trim() : ''
-      if (!buildingId) {
-        throw new Error(`${relMetaPath} must specify non-empty "buildingId".`)
+      const primaryId = typeof meta[idField] === 'string' ? meta[idField].trim() : ''
+      const fallbackId =
+        fallbackIdField && typeof meta[fallbackIdField] === 'string'
+          ? meta[fallbackIdField].trim()
+          : ''
+      const assetRefId = primaryId || fallbackId
+      if (!assetRefId) {
+        throw new Error(`${relMetaPath} must specify non-empty "${idField}".`)
       }
 
       const lods = {}
@@ -434,7 +452,7 @@ export function rebuildBuildingManifest({ checkOnly = false, requireGlbs = false
         const hasLocalTierGlb = existsSync(tierGlbPath)
         if (!hasLocalTierGlb && requireGlbs) {
           throw new Error(
-            `Missing packed building GLB file: ${path.relative(REPO_ROOT, tierGlbPath)}. Run "pnpm pull:glbs".`,
+            `Missing packed ${labelSingular.toLowerCase()} GLB file: ${path.relative(REPO_ROOT, tierGlbPath)}. Run "pnpm pull:glbs".`,
           )
         }
         const inspected = hasLocalTierGlb
@@ -448,8 +466,8 @@ export function rebuildBuildingManifest({ checkOnly = false, requireGlbs = false
         const glbDriveId = metaDriveId || inspected.glbDriveId || undefined
 
         lods[tier] = {
-          glbPath: `/models/buildings/${slug}/${slug}.${tier}.glb`,
-          relativeGlbPath: `models/buildings/${slug}/${slug}.${tier}.glb`,
+          glbPath: `/models/${subdir}/${slug}/${slug}.${tier}.glb`,
+          relativeGlbPath: `models/${subdir}/${slug}/${slug}.${tier}.glb`,
           ...(glbDriveId ? { glbDriveId } : {}),
           fileSizeBytes: inspected.fileSizeBytes,
           vertices: inspected.vertices,
@@ -474,17 +492,17 @@ export function rebuildBuildingManifest({ checkOnly = false, requireGlbs = false
 
       entries.push({
         id: slug,
-        buildingId,
+        [idField]: assetRefId,
         nameVi: typeof meta.nameVi === 'string' && meta.nameVi.trim() ? meta.nameVi.trim() : slug,
         nameEn: typeof meta.nameEn === 'string' && meta.nameEn.trim() ? meta.nameEn.trim() : slug,
         titleVi:
           typeof meta.titleVi === 'string' && meta.titleVi.trim()
             ? meta.titleVi.trim()
-            : 'Kiến Trúc 3D',
+            : defaultTitleVi,
         titleEn:
           typeof meta.titleEn === 'string' && meta.titleEn.trim()
             ? meta.titleEn.trim()
-            : '3D Building',
+            : defaultTitleEn,
         footprint,
         hasSnow,
         hasCourtyard,
@@ -495,13 +513,37 @@ export function rebuildBuildingManifest({ checkOnly = false, requireGlbs = false
     }
   }
 
-  writeOrCheckManifest(
-    BUILDINGS_MANIFEST_PATH,
-    entries,
-    checkOnly,
-    'models/buildings/manifest.json',
-  )
+  writeOrCheckManifest(manifestPath, entries, checkOnly, `models/${subdir}/manifest.json`)
   return entries
+}
+
+export function rebuildBuildingManifest({ checkOnly = false, requireGlbs = false } = {}) {
+  return rebuildTieredManifest({
+    dir: BUILDINGS_DIR,
+    manifestPath: BUILDINGS_MANIFEST_PATH,
+    subdir: 'buildings',
+    labelSingular: 'Building',
+    idField: 'buildingId',
+    defaultTitleVi: 'Kiến Trúc 3D',
+    defaultTitleEn: '3D Building',
+    checkOnly,
+    requireGlbs,
+  })
+}
+
+export function rebuildEnvironmentManifest({ checkOnly = false, requireGlbs = false } = {}) {
+  return rebuildTieredManifest({
+    dir: ENVIRONMENT_DIR,
+    manifestPath: ENVIRONMENT_MANIFEST_PATH,
+    subdir: 'environment',
+    labelSingular: 'Environment',
+    idField: 'kitId',
+    fallbackIdField: 'buildingId',
+    defaultTitleVi: 'Cảnh Quan 3D',
+    defaultTitleEn: '3D Environment Kit',
+    checkOnly,
+    requireGlbs,
+  })
 }
 
 export function rebuildManifest({ checkOnly = false, requireGlbs = false } = {}) {
@@ -510,7 +552,8 @@ export function rebuildManifest({ checkOnly = false, requireGlbs = false } = {})
   }
   const characters = rebuildCharacterManifest({ checkOnly, requireGlbs })
   const buildings = rebuildBuildingManifest({ checkOnly, requireGlbs })
-  return { characters, buildings }
+  const environment = rebuildEnvironmentManifest({ checkOnly, requireGlbs })
+  return { characters, buildings, environment }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -519,7 +562,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const result = rebuildManifest({ checkOnly, requireGlbs })
   console.log(
     checkOnly
-      ? `Validated ${result.characters.length} character(s) and ${result.buildings.length} building(s) manifests${requireGlbs ? ' (with local GLBs)' : ''}.`
-      : `Built manifests: ${result.characters.length} character(s) (models/characters/manifest.json), ${result.buildings.length} building(s) (models/buildings/manifest.json).`,
+      ? `Validated ${result.characters.length} character(s), ${result.buildings.length} building(s), and ${result.environment.length} environment kit(s) manifests${requireGlbs ? ' (with local GLBs)' : ''}.`
+      : `Built manifests: ${result.characters.length} character(s) (models/characters/manifest.json), ${result.buildings.length} building(s) (models/buildings/manifest.json), ${result.environment.length} environment kit(s) (models/environment/manifest.json).`,
   )
 }

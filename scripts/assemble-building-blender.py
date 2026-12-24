@@ -16,6 +16,34 @@ import numpy as np
 from mathutils import Vector, Matrix
 
 
+def slug_to_prefix(slug):
+    return "".join(part.capitalize() for part in slug.replace("_", "-").split("-") if part)
+
+
+def parse_footprint_arg(raw):
+    if not raw:
+        return None
+    parts = [p.strip() for p in raw.split(",")]
+    if len(parts) != 2:
+        raise ValueError(f"Invalid --footprint '{raw}': expected 'W,D'")
+    w, d = float(parts[0]), float(parts[1])
+    if w <= 0 or d <= 0:
+        raise ValueError(f"Invalid --footprint '{raw}': values must be positive")
+    return (w, d)
+
+
+def parse_lod_budgets_arg(raw):
+    if not raw:
+        return None
+    parts = [p.strip() for p in raw.split(",")]
+    if len(parts) != 3:
+        raise ValueError(f"Invalid --lod-budgets '{raw}': expected 'high,med,low'")
+    vals = [int(p) for p in parts]
+    if not (vals[0] > vals[1] > vals[2] > 0):
+        raise ValueError(f"Invalid --lod-budgets '{raw}': require high > med > low > 0")
+    return tuple(vals)
+
+
 def parse_cli_args():
     argv = sys.argv
     raw = argv[argv.index("--") + 1:] if "--" in argv else []
@@ -25,8 +53,14 @@ def parse_cli_args():
     parser.add_argument("--out-blend", required=True)
     parser.add_argument("--out-glb", required=True)
     parser.add_argument("--qa-dir", required=True)
+    parser.add_argument("--slug", default="main-hall")
     parser.add_argument("--yaw-deg", type=float, default=90.0)
     parser.add_argument("--plinth-width", type=float, default=3.90)
+    parser.add_argument("--footprint", default=None, help="Target W,D footprint (e.g. 2.7,2.25)")
+    parser.add_argument("--no-courtyard", action="store_true")
+    parser.add_argument("--no-emissive", action="store_true")
+    parser.add_argument("--snow-normal-z", type=float, default=0.55)
+    parser.add_argument("--lod-budgets", default=None, help="Core tri budgets high,med,low")
     parser.add_argument("--samples", type=int, default=20)
     parser.add_argument("--skip-export", action="store_true")
     return parser.parse_args(raw)
@@ -329,7 +363,7 @@ def build_emissive_material(name):
     return mat
 
 
-def import_and_normalize_core(fbx_path, textures_dir, yaw_deg, target_plinth_width):
+def import_and_normalize_core(fbx_path, textures_dir, yaw_deg, target_plinth_width, prefix="MainHall", footprint=None):
     bpy.ops.import_scene.fbx(filepath=fbx_path)
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     for obj in list(bpy.data.objects):
@@ -346,8 +380,9 @@ def import_and_normalize_core(fbx_path, textures_dir, yaw_deg, target_plinth_wid
     else:
         core = meshes[0]
 
-    core.name = "MainHall_Core"
-    core.data.name = "MainHall_Core_Mesh"
+    core_name = f"{prefix}_Core"
+    core.name = core_name
+    core.data.name = f"{core_name}_Mesh"
 
     # Deterministically bake FBX import matrix (Y-up -> Z-up) + yaw rotation into mesh vertices
     bpy.context.view_layer.update()
@@ -357,28 +392,43 @@ def import_and_normalize_core(fbx_path, textures_dir, yaw_deg, target_plinth_wid
     core.data.update()
     bpy.context.view_layer.update()
 
-    # Measure vertices in the lower 8% height band to determine the solid marble plinth footprint
+    # Measure vertices in the lower 8% height band to determine base plinth footprint
     verts = [v.co.copy() for v in core.data.vertices]
     z_min = min(v.z for v in verts)
     z_max = max(v.z for v in verts)
-    height = z_max - z_min
+    height = max(z_max - z_min, 1e-4)
     plinth_band = [v for v in verts if v.z <= z_min + height * 0.08]
+    if not plinth_band:
+        plinth_band = verts
     px_min = min(v.x for v in plinth_band)
     px_max = max(v.x for v in plinth_band)
+    py_min = min(v.y for v in plinth_band)
+    py_max = max(v.y for v in plinth_band)
 
-    plinth_w = px_max - px_min
-    scale = target_plinth_width / max(plinth_w, 0.001)
+    if footprint is not None:
+        target_w, target_d = footprint
+        full_w = max(max(v.x for v in verts) - min(v.x for v in verts), 1e-3)
+        full_d = max(max(v.y for v in verts) - min(v.y for v in verts), 1e-3)
+        scale = min(target_w / full_w, target_d / full_d)
+    else:
+        plinth_w = px_max - px_min
+        scale = target_plinth_width / max(plinth_w, 0.001)
+
     core.data.transform(Matrix.Scale(scale, 4))
     core.data.update()
 
-    # Center horizontally on the main plinth (NOT the protruding front stair tip!) and ground z_min=0
+    # Center horizontally on the main plinth (avoiding narrow front stair tips when wide) and ground z_min=0
     verts = [v.co.copy() for v in core.data.vertices]
     z_min = min(v.z for v in verts)
     z_max = max(v.z for v in verts)
-    height = z_max - z_min
+    height = max(z_max - z_min, 1e-4)
     plinth_band = [v for v in verts if v.z <= z_min + height * 0.085]
-    side_plinth = [v for v in plinth_band if abs(v.x) > 0.5]
-    cx = 0.5 * (min(v.x for v in plinth_band) + max(v.x for v in plinth_band))
+    if not plinth_band:
+        plinth_band = verts
+    pb_x_span = max(max(v.x for v in plinth_band) - min(v.x for v in plinth_band), 1e-4)
+    pb_cx = 0.5 * (min(v.x for v in plinth_band) + max(v.x for v in plinth_band))
+    side_plinth = [v for v in plinth_band if abs(v.x - pb_cx) > pb_x_span * 0.14]
+    cx = pb_cx
     cy = 0.5 * (
         (min(v.y for v in side_plinth) + max(v.y for v in side_plinth))
         if side_plinth
@@ -392,26 +442,41 @@ def import_and_normalize_core(fbx_path, textures_dir, yaw_deg, target_plinth_wid
     verts = [v.co.copy() for v in core.data.vertices]
     z_min = min(v.z for v in verts)
     z_max = max(v.z for v in verts)
-    height = z_max - z_min
+    height = max(z_max - z_min, 1e-4)
     plinth_band = [v for v in verts if v.z <= z_min + height * 0.085]
-    side_plinth = [v for v in plinth_band if abs(v.x) > 0.5]
+    if not plinth_band:
+        plinth_band = verts
+    pb_x_span = max(max(v.x for v in plinth_band) - min(v.x for v in plinth_band), 1e-4)
+    side_plinth = [v for v in plinth_band if abs(v.x) > pb_x_span * 0.14]
+    if not side_plinth:
+        side_plinth = plinth_band
 
-    # Estimate plinth top Z by ray-casting downward onto the clean plinth walkway margin
+    sx_min = min(v.x for v in side_plinth)
+    sx_max = max(v.x for v in side_plinth)
+    sy_min = min(v.y for v in side_plinth)
+    sy_max = max(v.y for v in side_plinth)
+
+    # Estimate plinth top Z by ray-casting downward onto the clean plinth margin
     hit_zs = []
-    for sx in (-1.55, 1.55):
-        for sy in (-1.0, 0.0, 1.0):
-            ok, loc, nrm, _ = core.ray_cast(Vector((sx, sy, 0.85)), Vector((0, 0, -1)), distance=1.0)
-            if ok and nrm.z > 0.8 and 0.08 < loc.z < 0.65:
+    probe_x = max(0.05, 0.40 * (sx_max - sx_min))
+    probe_y = max(0.05, 0.36 * (sy_max - sy_min))
+    for sx in (-probe_x, probe_x):
+        for sy in (-probe_y, 0.0, probe_y):
+            ok, loc, nrm, _ = core.ray_cast(
+                Vector((sx, sy, height * 0.32)), Vector((0, 0, -1)), distance=height * 0.45
+            )
+            if ok and nrm.z > 0.78 and height * 0.02 < loc.z < height * 0.25:
                 hit_zs.append(loc.z)
-    plinth_top_z = float(np.median(hit_zs)) if hit_zs else 0.25
+    plinth_top_z = float(np.median(hit_zs)) if hit_zs else min(0.25, height * 0.09)
 
     metrics = {
-        "x_min": min(v.x for v in side_plinth),
-        "x_max": max(v.x for v in side_plinth),
-        "y_min": min(v.y for v in side_plinth),
-        "y_max": max(v.y for v in side_plinth),
+        "x_min": sx_min,
+        "x_max": sx_max,
+        "y_min": sy_min,
+        "y_max": sy_max,
         "stair_y_min": min(v.y for v in plinth_band),
         "plinth_top_z": plinth_top_z,
+        "z_min": z_min,
         "z_max": z_max,
         "full_x_min": min(v.x for v in verts),
         "full_x_max": max(v.x for v in verts),
@@ -453,7 +518,7 @@ def import_and_normalize_core(fbx_path, textures_dir, yaw_deg, target_plinth_wid
         core.data.auto_smooth_angle = math.radians(48)
 
     stats = mesh_poly_stats(core)
-    print(f"Normalized MainHall_Core: {stats} | metrics={ {k: round(v, 3) for k, v in metrics.items()} }")
+    print(f"Normalized {core_name}: {stats} | metrics={ {k: round(v, 3) for k, v in metrics.items()} }")
     return core, metrics, img_base
 
 
@@ -522,28 +587,38 @@ def add_uv_lathe(bm, uv_layer, center_xy, profile_rz, segments, uv_rect):
         bm.faces.new((top[0], top[1], top[2], top[3]))
 
 
-def build_emissive_accents(core, metrics):
+def build_emissive_accents(core, metrics, prefix="MainHall"):
     """Place subtle warm amber emissive doorway glow tucked neatly inside the front portico."""
     bm = bmesh.new()
-    door_z = metrics["plinth_top_z"] + 0.36
-    ok, loc, nrm, _ = core.ray_cast(Vector((0.0, metrics["y_min"] - 0.8, door_z)), Vector((0.0, 1.0, 0.0)), distance=3.0)
-    if ok and abs(loc.x) < 0.35:
+    core_w = max(0.4, metrics["x_max"] - metrics["x_min"])
+    core_d = max(0.4, metrics["y_max"] - metrics["y_min"])
+    height = max(0.4, metrics["z_max"] - metrics.get("z_min", 0.0))
+    door_z = metrics["plinth_top_z"] + min(0.36, height * 0.16)
+    ok, loc, nrm, _ = core.ray_cast(
+        Vector((0.0, metrics["y_min"] - max(0.5, core_d * 0.35), door_z)),
+        Vector((0.0, 1.0, 0.0)),
+        distance=max(1.5, core_d * 1.1),
+    )
+    if ok and abs(loc.x) < core_w * 0.18:
         door_y = loc.y - 0.01
     else:
-        door_y = metrics["y_min"] + 0.45
+        door_y = metrics["y_min"] + min(0.45, core_d * 0.18)
+    door_w = min(0.32, core_w * 0.14)
+    door_h = min(0.48, height * 0.22)
     g = bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.scale(bm, vec=(0.32, 0.03, 0.48), verts=g["verts"])
+    bmesh.ops.scale(bm, vec=(door_w, 0.03, door_h), verts=g["verts"])
     bmesh.ops.translate(bm, vec=(0.0, door_y, door_z), verts=g["verts"])
 
-    me = bpy.data.meshes.new("MainHall_Core_Emissive_Mesh")
+    name = f"{prefix}_Core_Emissive"
+    me = bpy.data.meshes.new(f"{name}_Mesh")
     bm.to_mesh(me)
     bm.free()
-    obj = bpy.data.objects.new("MainHall_Core_Emissive", me)
+    obj = bpy.data.objects.new(name, me)
     obj.data.materials.append(build_emissive_material("Mat_Building_Emissive"))
     return obj
 
 
-def build_courtyard(metrics, mat_courtyard):
+def build_courtyard(metrics, mat_courtyard, prefix="MainHall"):
     """Model a crisp symmetrical quad-topology outer marble terrace, balustrades, corner urns, and 2-flight red-carpet staircase."""
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
@@ -557,11 +632,12 @@ def build_courtyard(metrics, mat_courtyard):
 
     core_w = metrics["x_max"] - metrics["x_min"]
     core_d = metrics["y_max"] - metrics["y_min"]
-    deck_z = 0.24
-    # Generous outer marble courtyard perimeter matching winter sprite proportion
-    outer_hw = core_w * 0.5 + 1.18
-    outer_hy_front = metrics["y_min"] - 1.38
-    outer_hy_back = metrics["y_max"] + 0.96
+    w_scale = max(0.45, min(1.3, core_w / 3.9))
+    deck_z = 0.24 * w_scale
+    # Generous outer marble courtyard perimeter scaled cleanly from main-hall proportion
+    outer_hw = core_w * 0.5 + 1.18 * w_scale
+    outer_hy_front = metrics["y_min"] - 1.38 * w_scale
+    outer_hy_back = metrics["y_max"] + 0.96 * w_scale
     outer_d = outer_hy_back - outer_hy_front
     outer_cy = 0.5 * (outer_hy_front + outer_hy_back)
 
@@ -743,10 +819,11 @@ def build_courtyard(metrics, mat_courtyard):
             add_uv_box(bm, uv_layer, (lx, ly, base_z + 0.53), (0.13, 0.13, 0.12), UV_RELIEF)
             add_uv_box(bm, uv_layer, (lx, ly, base_z + 0.62), (0.24, 0.24, 0.07), UV_CURB)
 
-    me = bpy.data.meshes.new("MainHall_Courtyard_Mesh")
+    court_name = f"{prefix}_Courtyard"
+    me = bpy.data.meshes.new(f"{court_name}_Mesh")
     bm.to_mesh(me)
     bm.free()
-    obj = bpy.data.objects.new("MainHall_Courtyard", me)
+    obj = bpy.data.objects.new(court_name, me)
     obj.data.materials.append(mat_courtyard)
 
     layout = {
@@ -760,22 +837,26 @@ def build_courtyard(metrics, mat_courtyard):
         "opening_hw": opening_hw,
         "l_bot_y": l_bot_y,
     }
-    print(f"Built MainHall_Courtyard: {mesh_poly_stats(obj)}")
+    print(f"Built {court_name}: {mesh_poly_stats(obj)}")
     return obj, layout
 
 
-def build_snow_core(core, metrics, img_base_color, mat_snow):
-    """Draped puffy quad-only snowdrifts across cobalt roofs & inner plinth corners via UV-aware ray-casting."""
-    # Load base_color pixels into numpy for cobalt-tile vs marble-plinth classification
-    bw, bh = img_base_color.size[0], img_base_color.size[1]
-    base_px = np.empty(bw * bh * 4, dtype=np.float32)
-    img_base_color.pixels.foreach_get(base_px)
-    base_px = base_px.reshape((bh, bw, 4))
+def build_snow_core(core, metrics, img_base_color, mat_snow, prefix="MainHall", snow_normal_z=0.55, is_main_hall=True):
+    """Draped puffy quad-only snowdrifts across roofs & upper ledges via ray-casting."""
+    base_px = None
+    bw = bh = 0
+    if is_main_hall and img_base_color is not None:
+        bw, bh = img_base_color.size[0], img_base_color.size[1]
+        base_px = np.empty(bw * bh * 4, dtype=np.float32)
+        img_base_color.pixels.foreach_get(base_px)
+        base_px = base_px.reshape((bh, bw, 4))
 
-    uv_layer_core = core.data.uv_layers.active.data
+    uv_layer_core = core.data.uv_layers.active.data if core.data.uv_layers.active else None
     polys = core.data.polygons
 
     def sample_poly_rgb(face_idx):
+        if base_px is None or uv_layer_core is None:
+            return (0.5, 0.5, 0.5)
         p = polys[face_idx]
         if len(p.loop_indices) == 0:
             return (0.5, 0.5, 0.5)
@@ -790,11 +871,27 @@ def build_snow_core(core, metrics, img_base_color, mat_snow):
     x1 = metrics["full_x_max"] + 0.05
     y0 = metrics["full_y_min"] - 0.05
     y1 = metrics["full_y_max"] + 0.05
-    z_top = metrics["z_max"] + 1.0
+    z_min = metrics.get("z_min", 0.0)
+    z_max = metrics["z_max"]
+    height = max(z_max - z_min, 0.25)
+    span = max(x1 - x0, y1 - y0, 0.25)
+    z_top = z_max + max(1.0, height * 0.35)
 
-    nx, ny = 80, 76
+    if is_main_hall:
+        nx, ny = 80, 76
+        nrm_thresh = 0.30
+    else:
+        aspect = (y1 - y0) / max(x1 - x0, 1e-4)
+        nx = 72 if aspect <= 1.0 else max(32, int(round(72 / aspect)))
+        ny = 72 if aspect >= 1.0 else max(32, int(round(72 * aspect)))
+        nrm_thresh = snow_normal_z
+
     dx = (x1 - x0) / nx
     dy = (y1 - y0) / ny
+    step_drop = max(0.28, height * 0.11)
+    thick_roof = max(0.025, min(0.09, span * 0.015))
+    thick_plinth = thick_roof * 0.72
+    skirt_drop = thick_roof * 0.75
 
     hit_grid = [[None for _ in range(nx + 1)] for _ in range(ny + 1)]
     valid_roof = [[False for _ in range(nx)] for _ in range(ny)]
@@ -805,24 +902,31 @@ def build_snow_core(core, metrics, img_base_color, mat_snow):
         wy = y0 + iy * dy
         for ix in range(nx + 1):
             wx = x0 + ix * dx
-            ok, loc, nrm, face_idx = core.ray_cast(Vector((wx, wy, z_top)), Vector((0.0, 0.0, -1.0)), distance=z_top + 1.0)
-            if not ok or nrm.z < 0.30:
+            ok, loc, nrm, face_idx = core.ray_cast(
+                Vector((wx, wy, z_top)), Vector((0.0, 0.0, -1.0)), distance=z_top - z_min + 2.0
+            )
+            if not ok or nrm.z < nrm_thresh:
                 continue
-            r, g, b = sample_poly_rgb(face_idx)
-            is_cobalt = (b > r + 0.04) and (b > 0.11)
-            is_eave_trim = (abs(r - b) <= 0.10) and (r > 0.25) and (g > 0.25) and (b > 0.25)
-            is_roof = (
-                (is_cobalt or is_eave_trim)
-                and (loc.z > metrics["plinth_top_z"] + 0.72)
-                and (loc.z < metrics["z_max"] - 0.24)
-            )
-            is_plinth_corner = (
-                (loc.z < metrics["plinth_top_z"] + 0.20)
-                and abs(loc.x) > 1.35
-                and abs(loc.y) > 1.35
-            )
-            if is_roof or is_plinth_corner:
-                hit_grid[iy][ix] = (loc, nrm, is_roof)
+            if is_main_hall:
+                r, g, b = sample_poly_rgb(face_idx)
+                is_cobalt = (b > r + 0.04) and (b > 0.11)
+                is_eave_trim = (abs(r - b) <= 0.10) and (r > 0.25) and (g > 0.25) and (b > 0.25)
+                is_roof = (
+                    (is_cobalt or is_eave_trim)
+                    and (loc.z > metrics["plinth_top_z"] + 0.72)
+                    and (loc.z < z_max - 0.24)
+                )
+                is_plinth_corner = (
+                    (loc.z < metrics["plinth_top_z"] + 0.20)
+                    and abs(loc.x) > 1.35
+                    and abs(loc.y) > 1.35
+                )
+                if is_roof or is_plinth_corner:
+                    hit_grid[iy][ix] = (loc, nrm, is_roof)
+            else:
+                # General upward-facing roof/ledge snow capture (keeps base trim clean)
+                if loc.z >= z_min + height * 0.18 and loc.z <= z_max - height * 0.015:
+                    hit_grid[iy][ix] = (loc, nrm, True)
 
     # Identify valid roof cells (no steep tier drop-offs across cell corners)
     for iy in range(ny):
@@ -836,14 +940,13 @@ def build_snow_core(core, metrics, img_base_color, mat_snow):
             if any(c is None for c in corners):
                 continue
             zs = [c[0].z for c in corners]
-            if max(zs) - min(zs) > 0.36:
+            if max(zs) - min(zs) > step_drop * 1.25:
                 continue
             avg_p = sum((c[0] for c in corners), Vector((0, 0, 0))) * 0.25
             cell_center[iy][ix] = avg_p
             if all(c[2] for c in corners):
                 valid_roof[iy][ix] = True
             else:
-                # Keep small clean corner plinth drifts
                 snow_mask[iy][ix] = True
 
     # Multi-source BFS distance from outer eaves, hip ridges, and tier drop-offs
@@ -862,7 +965,7 @@ def build_snow_core(core, metrics, img_base_color, mat_snow):
                 if not (0 <= nx_i < nx and 0 <= ny_i < ny and valid_roof[ny_i][nx_i]):
                     is_edge = True
                     break
-                if abs(cell_center[ny_i][nx_i].z - cz) > 0.28:
+                if abs(cell_center[ny_i][nx_i].z - cz) > step_drop:
                     is_edge = True
                     break
             if is_edge:
@@ -875,25 +978,27 @@ def build_snow_core(core, metrics, img_base_color, mat_snow):
         for dxi, dyi in ((-1, 0), (1, 0), (0, -1), (0, 1)):
             nx_i, ny_i = cx + dxi, cy + dyi
             if 0 <= nx_i < nx and 0 <= ny_i < ny and valid_roof[ny_i][nx_i]:
-                if abs(cell_center[ny_i][nx_i].z - cell_center[cy][cx].z) <= 0.28 and nd < eave_dist[ny_i][nx_i]:
+                if abs(cell_center[ny_i][nx_i].z - cell_center[cy][cx].z) <= step_drop and nd < eave_dist[ny_i][nx_i]:
                     eave_dist[ny_i][nx_i] = nd
                     q.append((nx_i, ny_i))
 
-    # Scalloped eave-hugging drifts + gentle wind-swept upper-ridge pockets (~50-55% cobalt visible!)
+    # Scalloped eave-hugging drifts + gentle wind-swept upper-ridge pockets (~50% base roof visible)
+    freq_scale = 3.9 / span
     for iy in range(ny):
         for ix in range(nx):
             if not valid_roof[iy][ix]:
                 continue
             p = cell_center[iy][ix]
+            px, py, pz = p.x * freq_scale, p.y * freq_scale, p.z * freq_scale
             scallop = 0.5 + 0.5 * (
-                0.55 * math.sin(p.x * 2.4 + p.y * 1.7 + p.z * 1.1)
-                + 0.45 * math.cos(p.x * 3.7 - p.y * 2.9 + 0.6)
+                0.55 * math.sin(px * 2.4 + py * 1.7 + pz * 1.1)
+                + 0.45 * math.cos(px * 3.7 - py * 2.9 + 0.6)
             )
             ridge_pocket = (
-                0.55 * math.sin(p.x * 2.1 - p.y * 1.4 + p.z * 1.5)
-                + 0.45 * math.cos(p.x * 3.2 + p.y * 2.6 - 0.8)
+                0.55 * math.sin(px * 2.1 - py * 1.4 + pz * 1.5)
+                + 0.45 * math.cos(px * 3.2 + py * 2.6 - 0.8)
             )
-            if eave_dist[iy][ix] <= 2.2 + 4.0 * scallop or (p.z > 2.65 and ridge_pocket > 0.52):
+            if eave_dist[iy][ix] <= 2.2 + 4.0 * scallop or (p.z > z_min + height * 0.62 and ridge_pocket > 0.52):
                 snow_mask[iy][ix] = True
 
     bm = bmesh.new()
@@ -909,7 +1014,6 @@ def build_snow_core(core, metrics, img_base_color, mat_snow):
                     return False
         return True
 
-    # Build top puffy snow surface & slightly embedded rim skirt so drifts never float or z-fight
     for iy in range(ny):
         for ix in range(nx):
             if not snow_mask[iy][ix]:
@@ -921,10 +1025,10 @@ def build_snow_core(core, metrics, img_base_color, mat_snow):
                 if key not in top_verts:
                     loc, nrm, is_roof = hit_grid[vy_i][vx_i]
                     interior = is_interior_vertex(vx_i, vy_i)
-                    thickness = (0.060 if is_roof else 0.044) if interior else 0.012
+                    thickness = (thick_roof if is_roof else thick_plinth) if interior else thick_roof * 0.2
                     wpos = loc + nrm.normalized() * thickness
                     if not interior:
-                        wpos.z -= 0.024  # tuck edges firmly into roof tiles/stone
+                        wpos.z -= thick_roof * 0.4
                     top_verts[key] = bm.verts.new(wpos)
                 ring.append(top_verts[key])
             f = bm.faces.new(ring)
@@ -935,37 +1039,37 @@ def build_snow_core(core, metrics, img_base_color, mat_snow):
                     (loop.vert.co.y - y0) / max(1e-4, y1 - y0),
                 )
 
-    # Smooth boundary/interior snow drift silhouettes organically (3 gentle XY smoothing passes)
-    bm.edges.ensure_lookup_table()
-    all_snow_verts = list(bm.verts)
-    for _ in range(3):
-        bmesh.ops.smooth_vert(bm, verts=all_snow_verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=False)
+    if len(bm.verts) > 0:
+        bm.edges.ensure_lookup_table()
+        all_snow_verts = list(bm.verts)
+        for _ in range(3):
+            bmesh.ops.smooth_vert(bm, verts=all_snow_verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=False)
 
-    bm.edges.ensure_lookup_table()
-    # Add short quad skirt around boundary edges so snow has tactile rounded volume
-    boundary_edges = [e for e in bm.edges if e.is_boundary]
-    for e in boundary_edges:
-        v0, v1 = e.verts[0], e.verts[1]
-        b0 = bm.verts.new((v0.co.x, v0.co.y, v0.co.z - 0.045))
-        b1 = bm.verts.new((v1.co.x, v1.co.y, v1.co.z - 0.045))
-        f = bm.faces.new((v1, v0, b0, b1))
-        f.smooth = True
-        for loop in f.loops:
-            loop[uv_layer].uv = (loop.vert.co.x * 0.25, loop.vert.co.y * 0.25)
+        bm.edges.ensure_lookup_table()
+        boundary_edges = [e for e in bm.edges if e.is_boundary]
+        for e in boundary_edges:
+            v0, v1 = e.verts[0], e.verts[1]
+            b0 = bm.verts.new((v0.co.x, v0.co.y, v0.co.z - skirt_drop))
+            b1 = bm.verts.new((v1.co.x, v1.co.y, v1.co.z - skirt_drop))
+            f = bm.faces.new((v1, v0, b0, b1))
+            f.smooth = True
+            for loop in f.loops:
+                loop[uv_layer].uv = (loop.vert.co.x * 0.25, loop.vert.co.y * 0.25)
 
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 
-    me = bpy.data.meshes.new("MainHall_SnowCore_Mesh")
+    snow_name = f"{prefix}_SnowCore"
+    me = bpy.data.meshes.new(f"{snow_name}_Mesh")
     bm.to_mesh(me)
     bm.free()
-    obj = bpy.data.objects.new("MainHall_SnowCore", me)
+    obj = bpy.data.objects.new(snow_name, me)
     obj.data.materials.append(mat_snow)
-    print(f"Built MainHall_SnowCore: {mesh_poly_stats(obj)}")
+    print(f"Built {snow_name}: {mesh_poly_stats(obj)}")
     return obj
 
 
-def build_snow_courtyard(metrics, layout, mat_snow):
+def build_snow_courtyard(metrics, layout, mat_snow, prefix="MainHall"):
     """Build clean quad snow blankets on outer courtyard terrace, balustrade caps & urn tops (leaving crimson carpet exposed)."""
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
@@ -1026,12 +1130,13 @@ def build_snow_courtyard(metrics, layout, mat_snow):
     for ux, uy in [(-rx, ry_f), (rx, ry_f), (-rx, ry_b), (rx, ry_b)]:
         add_snow_sheet(ux, uy, 0.24, 0.24, deck_z + 0.85, 0.032, 2, 2)
 
-    me = bpy.data.meshes.new("MainHall_SnowCourtyard_Mesh")
+    sc_name = f"{prefix}_SnowCourtyard"
+    me = bpy.data.meshes.new(f"{sc_name}_Mesh")
     bm.to_mesh(me)
     bm.free()
-    obj = bpy.data.objects.new("MainHall_SnowCourtyard", me)
+    obj = bpy.data.objects.new(sc_name, me)
     obj.data.materials.append(mat_snow)
-    print(f"Built MainHall_SnowCourtyard: {mesh_poly_stats(obj)}")
+    print(f"Built {sc_name}: {mesh_poly_stats(obj)}")
     return obj
 
 
@@ -1184,6 +1289,13 @@ def duplicate_decimate_triangulate(src_obj, new_name, target_tris, parent_empty,
 
 def main():
     args = parse_cli_args()
+    slug = args.slug.strip() or "main-hall"
+    is_main_hall = slug == "main-hall"
+    prefix = slug_to_prefix(slug)
+    qa_slug = slug.replace("-", "_")
+    footprint = parse_footprint_arg(args.footprint)
+    lod_budgets = parse_lod_budgets_arg(args.lod_budgets)
+
     os.makedirs(os.path.dirname(os.path.abspath(args.out_blend)), exist_ok=True)
     os.makedirs(args.qa_dir, exist_ok=True)
     tex_out_dir = os.path.join(args.qa_dir, "generated_textures")
@@ -1191,29 +1303,39 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
     col_core = ensure_collection("Core")
-    col_courtyard = ensure_collection("Courtyard")
     col_snow_core = ensure_collection("SnowCore")
-    col_snow_court = ensure_collection("SnowCourtyard")
+    col_courtyard = None if args.no_courtyard else ensure_collection("Courtyard")
+    col_snow_court = None if args.no_courtyard else ensure_collection("SnowCourtyard")
 
     core, metrics, img_base = import_and_normalize_core(
-        args.fbx, args.textures_dir, args.yaw_deg, args.plinth_width
+        args.fbx,
+        args.textures_dir,
+        args.yaw_deg,
+        args.plinth_width,
+        prefix=prefix,
+        footprint=footprint,
     )
     link_exclusively(core, col_core)
 
-    emissive = build_emissive_accents(core, metrics)
-    link_exclusively(emissive, col_core)
+    emissive = None
+    if not args.no_emissive:
+        emissive = build_emissive_accents(core, metrics, prefix=prefix)
+        link_exclusively(emissive, col_core)
 
-    c_alb, c_rgh, c_nrm = generate_courtyard_pbr_maps(tex_out_dir)
-    mat_courtyard = build_pbr_material(
-        "Mat_Building_Courtyard",
-        img_albedo=c_alb,
-        img_rough=c_rgh,
-        img_normal=c_nrm,
-        normal_strength=0.95,
-        spec_ior=0.45,
-    )
-    courtyard, layout = build_courtyard(metrics, mat_courtyard)
-    link_exclusively(courtyard, col_courtyard)
+    courtyard = None
+    layout = None
+    if not args.no_courtyard:
+        c_alb, c_rgh, c_nrm = generate_courtyard_pbr_maps(tex_out_dir)
+        mat_courtyard = build_pbr_material(
+            "Mat_Building_Courtyard",
+            img_albedo=c_alb,
+            img_rough=c_rgh,
+            img_normal=c_nrm,
+            normal_strength=0.95,
+            spec_ior=0.45,
+        )
+        courtyard, layout = build_courtyard(metrics, mat_courtyard, prefix=prefix)
+        link_exclusively(courtyard, col_courtyard)
 
     s_alb, s_rgh, s_nrm = generate_snow_pbr_maps(tex_out_dir)
     mat_snow = build_pbr_material(
@@ -1224,11 +1346,21 @@ def main():
         normal_strength=0.65,
         spec_ior=0.55,
     )
-    snow_core = build_snow_core(core, metrics, img_base, mat_snow)
+    snow_core = build_snow_core(
+        core,
+        metrics,
+        img_base,
+        mat_snow,
+        prefix=prefix,
+        snow_normal_z=args.snow_normal_z,
+        is_main_hall=is_main_hall,
+    )
     link_exclusively(snow_core, col_snow_core)
 
-    snow_court = build_snow_courtyard(metrics, layout, mat_snow)
-    link_exclusively(snow_court, col_snow_court)
+    snow_court = None
+    if not args.no_courtyard and layout is not None:
+        snow_court = build_snow_courtyard(metrics, layout, mat_snow, prefix=prefix)
+        link_exclusively(snow_court, col_snow_court)
 
     # Save clean editable quad-topology .blend BEFORE creating triangulated export LODs
     bpy.ops.file.pack_all()
@@ -1237,7 +1369,8 @@ def main():
 
     # Render QA sheets (Cycles CPU)
     cam_obj, qa_lights = setup_qa_studio(samples=args.samples)
-    all_objs = [core, emissive, courtyard, snow_core, snow_court]
+    core_qa_objs = [o for o in (core, emissive) if o is not None]
+    all_objs = [o for o in (core, emissive, courtyard, snow_core, snow_court) if o is not None]
 
     views_6 = [
         ("front", Vector((0, -1, 0.08)), 1.18),
@@ -1249,11 +1382,11 @@ def main():
     ]
     render_qa_sheet(
         cam_obj,
-        [core, emissive],
+        core_qa_objs,
         all_objs,
         views_6,
         440, 330, 3, 2,
-        os.path.join(args.qa_dir, "qa_main_hall_snow_off.png"),
+        os.path.join(args.qa_dir, f"qa_{qa_slug}_snow_off.png"),
         os.path.join(args.qa_dir, "_tmp_off"),
     )
 
@@ -1269,7 +1402,7 @@ def main():
         all_objs,
         views_4,
         512, 384, 2, 2,
-        os.path.join(args.qa_dir, "qa_main_hall_winter_full.png"),
+        os.path.join(args.qa_dir, f"qa_{qa_slug}_winter_full.png"),
         os.path.join(args.qa_dir, "_tmp_win"),
     )
 
@@ -1283,12 +1416,21 @@ def main():
         bpy.data.objects.remove(lo, do_unlink=True)
 
     # Create 3 exclusive LOD hierarchies without mutating the saved quad .blend
-    lod_specs = [
-        ("LOD0_High", {"core": 15200, "courtyard": 2400, "snow_core": 1500, "snow_court": 700}),
-        ("LOD1_Medium", {"core": 6800, "courtyard": 1150, "snow_core": 700, "snow_court": 320}),
-        ("LOD2_Low", {"core": 2550, "courtyard": 480, "snow_core": 300, "snow_court": 140}),
-    ]
+    if lod_budgets is not None:
+        hb, mb, lb = lod_budgets
+        lod_specs = [
+            ("LOD0_High", {"core": hb, "courtyard": max(600, int(hb * 0.16)), "snow_core": max(350, int(hb * 0.10)), "snow_court": max(200, int(hb * 0.05))}),
+            ("LOD1_Medium", {"core": mb, "courtyard": max(300, int(mb * 0.17)), "snow_core": max(180, int(mb * 0.10)), "snow_court": max(100, int(mb * 0.05))}),
+            ("LOD2_Low", {"core": lb, "courtyard": max(150, int(lb * 0.18)), "snow_core": max(90, int(lb * 0.11)), "snow_court": max(50, int(lb * 0.05))}),
+        ]
+    else:
+        lod_specs = [
+            ("LOD0_High", {"core": 15200, "courtyard": 2400, "snow_core": 1500, "snow_court": 700}),
+            ("LOD1_Medium", {"core": 6800, "courtyard": 1150, "snow_core": 700, "snow_court": 320}),
+            ("LOD2_Low", {"core": 2550, "courtyard": 480, "snow_core": 300, "snow_court": 140}),
+        ]
 
+    has_snow_core = len(snow_core.data.polygons) > 0
     export_objs = []
     for lod_name, budgets in lod_specs:
         empty = bpy.data.objects.new(lod_name, None)
@@ -1296,19 +1438,25 @@ def main():
         export_objs.append(empty)
 
         c_lod = duplicate_decimate_triangulate(core, f"{lod_name}_Core", budgets["core"], empty, extra_obj=emissive)
-        y_lod = duplicate_decimate_triangulate(courtyard, f"{lod_name}_Courtyard", budgets["courtyard"], empty)
-        sc_lod = duplicate_decimate_triangulate(snow_core, f"{lod_name}_SnowCore", budgets["snow_core"], empty)
-        sy_lod = duplicate_decimate_triangulate(snow_court, f"{lod_name}_SnowCourtyard", budgets["snow_court"], empty)
+        tier_objs = [c_lod]
+        parts_msg = [f"Core={mesh_poly_stats(c_lod)['est_tris']}"]
 
-        total_t = sum(mesh_poly_stats(o)["est_tris"] for o in (c_lod, y_lod, sc_lod, sy_lod))
-        print(
-            f"LOD {lod_name}: total={total_t} tris "
-            f"(Core={mesh_poly_stats(c_lod)['est_tris']}, "
-            f"Courtyard={mesh_poly_stats(y_lod)['est_tris']}, "
-            f"SnowCore={mesh_poly_stats(sc_lod)['est_tris']}, "
-            f"SnowCourtyard={mesh_poly_stats(sy_lod)['est_tris']})"
-        )
-        export_objs.extend([c_lod, y_lod, sc_lod, sy_lod])
+        if courtyard is not None:
+            y_lod = duplicate_decimate_triangulate(courtyard, f"{lod_name}_Courtyard", budgets["courtyard"], empty)
+            tier_objs.append(y_lod)
+            parts_msg.append(f"Courtyard={mesh_poly_stats(y_lod)['est_tris']}")
+        if has_snow_core:
+            sc_lod = duplicate_decimate_triangulate(snow_core, f"{lod_name}_SnowCore", budgets["snow_core"], empty)
+            tier_objs.append(sc_lod)
+            parts_msg.append(f"SnowCore={mesh_poly_stats(sc_lod)['est_tris']}")
+        if snow_court is not None:
+            sy_lod = duplicate_decimate_triangulate(snow_court, f"{lod_name}_SnowCourtyard", budgets["snow_court"], empty)
+            tier_objs.append(sy_lod)
+            parts_msg.append(f"SnowCourtyard={mesh_poly_stats(sy_lod)['est_tris']}")
+
+        total_t = sum(mesh_poly_stats(o)["est_tris"] for o in tier_objs)
+        print(f"LOD {lod_name}: total={total_t} tris ({', '.join(parts_msg)})")
+        export_objs.extend(tier_objs)
 
     # Remove original working meshes from export scene & export only LOD0/LOD1/LOD2
     for o in all_objs:
