@@ -1,0 +1,34 @@
+{
+  "id": "armory",
+  "buildingId": "armory",
+  "nameVi": "Cửa Hiệu",
+  "nameEn": "Armory & Shop",
+  "titleVi": "Xưởng Rèn & Binh Khí",
+  "titleEn": "Imperial Armory & Shop",
+  "footprint": [2.7, 2.25],
+  "credits": 20,
+  "hasSnow": true,
+  "hasCourtyard": false,
+  "parts": ["Core", "SnowCore"],
+  "lods": {
+    "high": {
+      "fileSizeBytes": 1703980,
+      "vertices": 31801,
+      "triangles": 16669,
+      "glbDriveId": "1XV1RCVtYOM4zLWuPCW6YeYd-NbgNYQDk"
+    },
+    "medium": {
+      "fileSizeBytes": 526652,
+      "vertices": 12802,
+      "triangles": 7405,
+      "glbDriveId": "1eMiqwWGtLoXSZsHFMSb0AOYNiWgChADO"
+    },
+    "low": {
+      "fileSizeBytes": 164616,
+      "vertices": 4912,
+      "triangles": 2620,
+      "glbDriveId": "1H3ogSLAb9QeFSqR7avZf1BEFnjfbMc9U"
+    }
+  },
+  "blendDriveId": "1slUv63twLiKZSbDNuTFrxwEBLganYvq2"
+}

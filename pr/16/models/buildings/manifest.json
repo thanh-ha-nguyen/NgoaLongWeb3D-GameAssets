@@ -1,0 +1,197 @@
+[
+  {
+    "id": "armory",
+    "buildingId": "armory",
+    "nameVi": "Cửa Hiệu",
+    "nameEn": "Armory & Shop",
+    "titleVi": "Xưởng Rèn & Binh Khí",
+    "titleEn": "Imperial Armory & Shop",
+    "footprint": [2.7, 2.25],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1slUv63twLiKZSbDNuTFrxwEBLganYvq2",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/armory/armory.high.glb",
+        "relativeGlbPath": "models/buildings/armory/armory.high.glb",
+        "glbDriveId": "1XV1RCVtYOM4zLWuPCW6YeYd-NbgNYQDk",
+        "fileSizeBytes": 1703980,
+        "vertices": 31801,
+        "triangles": 16669
+      },
+      "medium": {
+        "glbPath": "/models/buildings/armory/armory.medium.glb",
+        "relativeGlbPath": "models/buildings/armory/armory.medium.glb",
+        "glbDriveId": "1eMiqwWGtLoXSZsHFMSb0AOYNiWgChADO",
+        "fileSizeBytes": 526652,
+        "vertices": 12802,
+        "triangles": 7405
+      },
+      "low": {
+        "glbPath": "/models/buildings/armory/armory.low.glb",
+        "relativeGlbPath": "models/buildings/armory/armory.low.glb",
+        "glbDriveId": "1H3ogSLAb9QeFSqR7avZf1BEFnjfbMc9U",
+        "fileSizeBytes": 164616,
+        "vertices": 4912,
+        "triangles": 2620
+      }
+    }
+  },
+  {
+    "id": "barracks",
+    "buildingId": "barracks",
+    "nameVi": "Doanh Trại",
+    "nameEn": "Barracks",
+    "titleVi": "Chiêu Binh Huấn Luyện",
+    "titleEn": "Troop Recruitment Camp",
+    "footprint": [3.1, 2.9],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1_EjOwiYj4d-RGq8ESqL2DMhyRQHVI8P6",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/barracks/barracks.high.glb",
+        "relativeGlbPath": "models/buildings/barracks/barracks.high.glb",
+        "glbDriveId": "1pchodQApoq_txUWf2HGxDjIksrYjyF27",
+        "fileSizeBytes": 1750280,
+        "vertices": 32349,
+        "triangles": 16633
+      },
+      "medium": {
+        "glbPath": "/models/buildings/barracks/barracks.medium.glb",
+        "relativeGlbPath": "models/buildings/barracks/barracks.medium.glb",
+        "glbDriveId": "1eK8Dh3zbMyYMXbWrCvuDP9WROuvV97lq",
+        "fileSizeBytes": 537124,
+        "vertices": 13857,
+        "triangles": 7331
+      },
+      "low": {
+        "glbPath": "/models/buildings/barracks/barracks.low.glb",
+        "relativeGlbPath": "models/buildings/barracks/barracks.low.glb",
+        "glbDriveId": "1_UH7GSucah78DZ_n3zK0F4H0htlcvSA5",
+        "fileSizeBytes": 164432,
+        "vertices": 5282,
+        "triangles": 2463
+      }
+    }
+  },
+  {
+    "id": "main-hall",
+    "buildingId": "main-hall",
+    "nameVi": "Thành Chính",
+    "nameEn": "Main Keep",
+    "titleVi": "Trung Tâm Triều Chính",
+    "titleEn": "Imperial Citadel Keep",
+    "footprint": [3.9, 2.8],
+    "hasSnow": true,
+    "hasCourtyard": true,
+    "parts": ["Core", "Courtyard", "SnowCore", "SnowCourtyard"],
+    "blendDriveId": "1sahWb3EciKLWruKhAiWI_W0NKtyz2ZwA",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/main-hall/main-hall.high.glb",
+        "relativeGlbPath": "models/buildings/main-hall/main-hall.high.glb",
+        "glbDriveId": "1Kh7HAd8BhSjzLMuX-Ts_cx_EymtkW_QJ",
+        "fileSizeBytes": 2378752,
+        "vertices": 35312,
+        "triangles": 18813
+      },
+      "medium": {
+        "glbPath": "/models/buildings/main-hall/main-hall.medium.glb",
+        "relativeGlbPath": "models/buildings/main-hall/main-hall.medium.glb",
+        "glbDriveId": "1xIXo8aJk6T9WoSabGwQLQCrBiG26vyJ9",
+        "fileSizeBytes": 738732,
+        "vertices": 16247,
+        "triangles": 8889
+      },
+      "low": {
+        "glbPath": "/models/buildings/main-hall/main-hall.low.glb",
+        "relativeGlbPath": "models/buildings/main-hall/main-hall.low.glb",
+        "glbDriveId": "1VrxG5UwRirGLnW8eGmonVoR9cpDjwNYt",
+        "fileSizeBytes": 262200,
+        "vertices": 6384,
+        "triangles": 3151
+      }
+    }
+  },
+  {
+    "id": "strategy-hall",
+    "buildingId": "strategy-hall",
+    "nameVi": "Phủ Sách Lược",
+    "nameEn": "Strategy Hall",
+    "titleVi": "Học Phủ Binh Pháp",
+    "titleEn": "Imperial Strategy Academy",
+    "footprint": [2.8, 2.4],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1yo2792Dok9MkuswtRhxzJJiukLtB9lcs",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/strategy-hall/strategy-hall.high.glb",
+        "relativeGlbPath": "models/buildings/strategy-hall/strategy-hall.high.glb",
+        "glbDriveId": "1mH8zJEH3GT60rrpFignpoEII7B2bcT-O",
+        "fileSizeBytes": 2054672,
+        "vertices": 31205,
+        "triangles": 16670
+      },
+      "medium": {
+        "glbPath": "/models/buildings/strategy-hall/strategy-hall.medium.glb",
+        "relativeGlbPath": "models/buildings/strategy-hall/strategy-hall.medium.glb",
+        "glbDriveId": "1D5DC_1nsW0JpYSbci1FF7LOoailNRKqp",
+        "fileSizeBytes": 607588,
+        "vertices": 12474,
+        "triangles": 7345
+      },
+      "low": {
+        "glbPath": "/models/buildings/strategy-hall/strategy-hall.low.glb",
+        "relativeGlbPath": "models/buildings/strategy-hall/strategy-hall.low.glb",
+        "glbDriveId": "1KJiCI91OMWFapT4b_Q5ScohZbyxBecIT",
+        "fileSizeBytes": 179508,
+        "vertices": 4871,
+        "triangles": 2669
+      }
+    }
+  },
+  {
+    "id": "tavern",
+    "buildingId": "tavern",
+    "nameVi": "Tửu Quán",
+    "nameEn": "Tavern",
+    "titleVi": "Chiêu Mộ Anh Hào",
+    "titleEn": "Hero Recruitment Inn",
+    "footprint": [2.8, 2.3],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "167eaYb075qVlf5Yn8atmCObe8RTmgO7u",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/tavern/tavern.high.glb",
+        "relativeGlbPath": "models/buildings/tavern/tavern.high.glb",
+        "glbDriveId": "1eP1HIrKcpjVG4Z6oVFrEZrx0DVPxV0H9",
+        "fileSizeBytes": 1695632,
+        "vertices": 30421,
+        "triangles": 16357
+      },
+      "medium": {
+        "glbPath": "/models/buildings/tavern/tavern.medium.glb",
+        "relativeGlbPath": "models/buildings/tavern/tavern.medium.glb",
+        "glbDriveId": "1fZMYIbSeLz3wAw9T51MNBnu_XftIw74z",
+        "fileSizeBytes": 526012,
+        "vertices": 12952,
+        "triangles": 7342
+      },
+      "low": {
+        "glbPath": "/models/buildings/tavern/tavern.low.glb",
+        "relativeGlbPath": "models/buildings/tavern/tavern.low.glb",
+        "glbDriveId": "1ODH-wCuvthVPb-GHlcELYjOY3aJplMsL",
+        "fileSizeBytes": 172556,
+        "vertices": 5130,
+        "triangles": 2590
+      }
+    }
+  }
+]
