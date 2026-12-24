@@ -1,5 +1,44 @@
 [
   {
+    "id": "armory",
+    "buildingId": "armory",
+    "nameVi": "Cửa Hiệu",
+    "nameEn": "Armory & Shop",
+    "titleVi": "Xưởng Rèn & Binh Khí",
+    "titleEn": "Imperial Armory & Shop",
+    "footprint": [2.7, 2.25],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1slUv63twLiKZSbDNuTFrxwEBLganYvq2",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/armory/armory.high.glb",
+        "relativeGlbPath": "models/buildings/armory/armory.high.glb",
+        "glbDriveId": "1XV1RCVtYOM4zLWuPCW6YeYd-NbgNYQDk",
+        "fileSizeBytes": 1703980,
+        "vertices": 31801,
+        "triangles": 16669
+      },
+      "medium": {
+        "glbPath": "/models/buildings/armory/armory.medium.glb",
+        "relativeGlbPath": "models/buildings/armory/armory.medium.glb",
+        "glbDriveId": "1eMiqwWGtLoXSZsHFMSb0AOYNiWgChADO",
+        "fileSizeBytes": 526652,
+        "vertices": 12802,
+        "triangles": 7405
+      },
+      "low": {
+        "glbPath": "/models/buildings/armory/armory.low.glb",
+        "relativeGlbPath": "models/buildings/armory/armory.low.glb",
+        "glbDriveId": "1H3ogSLAb9QeFSqR7avZf1BEFnjfbMc9U",
+        "fileSizeBytes": 164616,
+        "vertices": 4912,
+        "triangles": 2620
+      }
+    }
+  },
+  {
     "id": "main-hall",
     "buildingId": "main-hall",
     "nameVi": "Thành Chính",
