@@ -195,6 +195,45 @@
     }
   },
   {
+    "id": "residences",
+    "buildingId": "residences",
+    "nameVi": "Cư Dân",
+    "nameEn": "Civilian Residence",
+    "titleVi": "Dân Cư Thành Thị",
+    "titleEn": "Citizen Housing",
+    "footprint": [2.9, 2.44],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1Ig45U2gsl37229BTnxlvgOrLoQiHoAZ6",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/residences/residences.high.glb",
+        "relativeGlbPath": "models/buildings/residences/residences.high.glb",
+        "glbDriveId": "1bWR79jKFXUErOP_DKTeBSgNAvEg6LYyw",
+        "fileSizeBytes": 1742900,
+        "vertices": 30321,
+        "triangles": 16028
+      },
+      "medium": {
+        "glbPath": "/models/buildings/residences/residences.medium.glb",
+        "relativeGlbPath": "models/buildings/residences/residences.medium.glb",
+        "glbDriveId": "1jvW1ckjNUi6F6SX6udNR_AQZ7Xr-zO4E",
+        "fileSizeBytes": 560092,
+        "vertices": 13331,
+        "triangles": 7410
+      },
+      "low": {
+        "glbPath": "/models/buildings/residences/residences.low.glb",
+        "relativeGlbPath": "models/buildings/residences/residences.low.glb",
+        "glbDriveId": "1bkZNEeQug799kjZBCE5M5_1huRsTrbdi",
+        "fileSizeBytes": 177144,
+        "vertices": 4807,
+        "triangles": 2459
+      }
+    }
+  },
+  {
     "id": "strategy-hall",
     "buildingId": "strategy-hall",
     "nameVi": "Phủ Sách Lược",

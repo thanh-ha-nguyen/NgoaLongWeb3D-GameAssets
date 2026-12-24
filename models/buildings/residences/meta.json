@@ -1,0 +1,34 @@
+{
+  "id": "residences",
+  "buildingId": "residences",
+  "nameVi": "Cư Dân",
+  "nameEn": "Civilian Residence",
+  "titleVi": "Dân Cư Thành Thị",
+  "titleEn": "Citizen Housing",
+  "footprint": [2.9, 2.44],
+  "credits": 20,
+  "blendDriveId": "1Ig45U2gsl37229BTnxlvgOrLoQiHoAZ6",
+  "hasSnow": true,
+  "hasCourtyard": false,
+  "parts": ["Core", "SnowCore"],
+  "lods": {
+    "high": {
+      "glbDriveId": "1bWR79jKFXUErOP_DKTeBSgNAvEg6LYyw",
+      "fileSizeBytes": 1742900,
+      "vertices": 30321,
+      "triangles": 16028
+    },
+    "medium": {
+      "glbDriveId": "1jvW1ckjNUi6F6SX6udNR_AQZ7Xr-zO4E",
+      "fileSizeBytes": 560092,
+      "vertices": 13331,
+      "triangles": 7410
+    },
+    "low": {
+      "glbDriveId": "1bkZNEeQug799kjZBCE5M5_1huRsTrbdi",
+      "fileSizeBytes": 177144,
+      "vertices": 4807,
+      "triangles": 2459
+    }
+  }
+}
