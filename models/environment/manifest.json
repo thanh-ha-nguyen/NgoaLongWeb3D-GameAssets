@@ -39,6 +39,45 @@
     }
   },
   {
+    "id": "seasonal-trees-kit",
+    "kitId": "seasonal-trees-kit",
+    "nameVi": "Bộ Cây Bốn Mùa",
+    "nameEn": "Seasonal Trees Kit",
+    "titleVi": "Hoa Anh Đào & Tán Cây",
+    "titleEn": "Blossoms & Canopies",
+    "footprint": [14.6, 4.3],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1sxTNSRkNzO-Ui95qFQ_j9QFTaAnkVp1z",
+    "lods": {
+      "high": {
+        "glbPath": "/models/environment/seasonal-trees-kit/seasonal-trees-kit.high.glb",
+        "relativeGlbPath": "models/environment/seasonal-trees-kit/seasonal-trees-kit.high.glb",
+        "glbDriveId": "12mYLOMkQ307WpTZgJlurOYBUA4GBz4hi",
+        "fileSizeBytes": 2554816,
+        "vertices": 52533,
+        "triangles": 29061
+      },
+      "medium": {
+        "glbPath": "/models/environment/seasonal-trees-kit/seasonal-trees-kit.medium.glb",
+        "relativeGlbPath": "models/environment/seasonal-trees-kit/seasonal-trees-kit.medium.glb",
+        "glbDriveId": "1NvA8Nny_qv6W3RZa53C-buPf_kH9e5C8",
+        "fileSizeBytes": 728856,
+        "vertices": 20861,
+        "triangles": 13465
+      },
+      "low": {
+        "glbPath": "/models/environment/seasonal-trees-kit/seasonal-trees-kit.low.glb",
+        "relativeGlbPath": "models/environment/seasonal-trees-kit/seasonal-trees-kit.low.glb",
+        "glbDriveId": "1gJirwZu-myM60ZowjiLDb9EBNiIK5d4g",
+        "fileSizeBytes": 322936,
+        "vertices": 9152,
+        "triangles": 5155
+      }
+    }
+  },
+  {
     "id": "upper-terrace",
     "kitId": "upper-terrace",
     "nameVi": "Thượng Điện",
