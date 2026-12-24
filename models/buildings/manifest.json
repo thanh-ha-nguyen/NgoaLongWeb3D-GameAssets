@@ -156,6 +156,45 @@
     }
   },
   {
+    "id": "military-hall",
+    "buildingId": "military-hall",
+    "nameVi": "Quân Sự Phủ",
+    "nameEn": "Military Affairs Hall",
+    "titleVi": "Điều Hành Quân Vụ",
+    "titleEn": "Ministry of Military Affairs",
+    "footprint": [3.1, 3.05],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "15Zcsud9tgvloOogeVk9OJu8HUuRo1J2l",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/military-hall/military-hall.high.glb",
+        "relativeGlbPath": "models/buildings/military-hall/military-hall.high.glb",
+        "glbDriveId": "10VZYp3jsqya4Q9Je_RN48huaWb2xDhwk",
+        "fileSizeBytes": 1733084,
+        "vertices": 29553,
+        "triangles": 15628
+      },
+      "medium": {
+        "glbPath": "/models/buildings/military-hall/military-hall.medium.glb",
+        "relativeGlbPath": "models/buildings/military-hall/military-hall.medium.glb",
+        "glbDriveId": "1XDBTQVBQYNaq5aj9CdUM7Ci-3sHQ8P4n",
+        "fileSizeBytes": 572300,
+        "vertices": 13484,
+        "triangles": 7448
+      },
+      "low": {
+        "glbPath": "/models/buildings/military-hall/military-hall.low.glb",
+        "relativeGlbPath": "models/buildings/military-hall/military-hall.low.glb",
+        "glbDriveId": "1jA9QZr0btStLde_XAxVEPhdZpP0I1S7L",
+        "fileSizeBytes": 177800,
+        "vertices": 5214,
+        "triangles": 2665
+      }
+    }
+  },
+  {
     "id": "strategy-hall",
     "buildingId": "strategy-hall",
     "nameVi": "Phủ Sách Lược",
