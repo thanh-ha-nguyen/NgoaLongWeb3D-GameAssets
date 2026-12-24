@@ -10,15 +10,15 @@
   "boneCount": 28,
   "lods": {
     "high": {
-      "vertices": 14864,
+      "vertices": 14866,
       "triangles": 20000
     },
     "medium": {
-      "vertices": 8040,
+      "vertices": 8011,
       "triangles": 9000
     },
     "low": {
-      "vertices": 3834,
+      "vertices": 3780,
       "triangles": 3600
     }
   },
