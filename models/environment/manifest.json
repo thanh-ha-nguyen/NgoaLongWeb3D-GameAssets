@@ -1,5 +1,44 @@
 [
   {
+    "id": "ceremonial-spine",
+    "kitId": "ceremonial-spine",
+    "nameVi": "Trục Nghi Lễ",
+    "nameEn": "Ceremonial Spine Kit",
+    "titleVi": "Ngự Đạo & Đài Tròn",
+    "titleEn": "Ngự Đạo & Circular Dais",
+    "footprint": [9.2, 11.9],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1zoMyj7GKNoii7UEoIcoZhsdr31WhTiR9",
+    "lods": {
+      "high": {
+        "glbPath": "/models/environment/ceremonial-spine/ceremonial-spine.high.glb",
+        "relativeGlbPath": "models/environment/ceremonial-spine/ceremonial-spine.high.glb",
+        "glbDriveId": "1o7tprnhT-1pXfIK-fhbXRRxB71rLQBj-",
+        "fileSizeBytes": 2486524,
+        "vertices": 29458,
+        "triangles": 28314
+      },
+      "medium": {
+        "glbPath": "/models/environment/ceremonial-spine/ceremonial-spine.medium.glb",
+        "relativeGlbPath": "models/environment/ceremonial-spine/ceremonial-spine.medium.glb",
+        "glbDriveId": "1zKC4-RWXtR0gWOZ9xvq5pTR5jTOHhK6u",
+        "fileSizeBytes": 706824,
+        "vertices": 20906,
+        "triangles": 12808
+      },
+      "low": {
+        "glbPath": "/models/environment/ceremonial-spine/ceremonial-spine.low.glb",
+        "relativeGlbPath": "models/environment/ceremonial-spine/ceremonial-spine.low.glb",
+        "glbDriveId": "1v7BgHbdYnhahgYN-bbf1KgeS7Sqckt3F",
+        "fileSizeBytes": 310040,
+        "vertices": 10512,
+        "triangles": 4966
+      }
+    }
+  },
+  {
     "id": "wall-kit-4sided",
     "kitId": "wall-kit-4sided",
     "nameVi": "Tường Thành 4 Mặt",
