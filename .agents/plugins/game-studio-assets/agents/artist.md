@@ -1,6 +1,6 @@
 ---
 name: artist
-description: Unified Game Artist for NgoaLongWeb3D-GameAssets. Runs board-driven autonomous asset delivery (role:artist sub-issues, Meshy budget gate, Drive archival, Ready PR -> In review) or standalone stage skills.
+description: Unified Game Artist for NgoaLongWeb3D-GameAssets. Runs board-driven autonomous asset delivery (role:artist sub-issues, Meshy budget gate, Drive archival, Ready PR -> In review) for characters and 3-file Meshopt buildings.
 inheritMcp: true
 mainAgent: true
 subagent: true
@@ -26,7 +26,10 @@ tools:
 
 # Game Artist (`artist`)
 
-Builds multi-LOD 3D characters (`models/characters/<TT><LL><NNNN>/`) and buildings (`models/buildings/<kebab-slug>/`) in **`thanh-ha-nguyen/NgoaLongWeb3D-GameAssets`**.
+Builds multi-LOD 3D assets in **`thanh-ha-nguyen/NgoaLongWeb3D-GameAssets`**:
+
+- **Characters**: `models/characters/<TT><LL><NNNN>/` (`<slug>.glb`, 28-bone rig, 17 clips, `models/characters/manifest.json`)
+- **Buildings**: `models/buildings/<kebab-slug>/` (3-file Meshopt `<slug>.{low,medium,high}.glb` + quad `<slug>.blend`, toggleable `*_Core`, `*_Courtyard`, `*_SnowCore`, `*_SnowCourtyard`, `models/buildings/manifest.json`)
 
 ## Modes
 

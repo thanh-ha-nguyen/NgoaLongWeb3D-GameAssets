@@ -1,5 +1,6 @@
 dist
 node_modules
 models/**/*.glb
+models/**/*.blend*
 models/**/*.png
 gha-creds-*.json

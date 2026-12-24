@@ -7,6 +7,12 @@ const SCRIPTS_DIR = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(SCRIPTS_DIR, '..')
 const MODELS_DIR = path.join(REPO_ROOT, 'models')
 const GLB_MAGIC = 0x46546c67
+const BUILDING_LOD_TIERS = ['low', 'medium', 'high']
+
+const ASSET_GROUPS = [
+  { subdir: 'characters', slugPattern: /^\d{8}$/, tiered: false },
+  { subdir: 'buildings', slugPattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, tiered: true },
+]
 
 function isValidLocalGlb(glbPath, expectedBytes) {
   if (!existsSync(glbPath)) return false
@@ -56,6 +62,44 @@ async function downloadFromDriveApi(fileId, outPath, accessToken) {
   return buf.byteLength
 }
 
+function fmtSize(bytes) {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  return `${(bytes / 1024).toFixed(1)} KB`
+}
+
+async function syncSingleGlb({
+  label,
+  glbDriveId,
+  outGlbPath,
+  expectedBytes,
+  force,
+  accessToken,
+  useCli,
+}) {
+  if (!force && isValidLocalGlb(outGlbPath, expectedBytes)) {
+    return 'skipped'
+  }
+  if (!glbDriveId) {
+    throw new Error(`${label} is missing local GLB and meta.json has no "glbDriveId".`)
+  }
+  if (accessToken) {
+    const bytes = await downloadFromDriveApi(glbDriveId, outGlbPath, accessToken)
+    console.log(`  Downloaded ${label} (${fmtSize(bytes)}) via Drive API`)
+    return 'downloaded'
+  }
+  if (useCli) {
+    execFileSync('gdrive', ['readonly', 'download', glbDriveId, '--out', outGlbPath], {
+      stdio: 'inherit',
+    })
+    const bytes = validateGlbFile(outGlbPath, outGlbPath)
+    console.log(`  Downloaded ${label} (${fmtSize(bytes)}) via gdrive CLI`)
+    return 'downloaded'
+  }
+  throw new Error(
+    `Cannot download ${label} (${glbDriveId}): set GDRIVE_ACCESS_TOKEN (CI WIF) or connect the gdrive CLI locally.`,
+  )
+}
+
 async function main() {
   const force = process.argv.includes('--force')
   const accessToken = (process.env.GDRIVE_ACCESS_TOKEN || '').trim()
@@ -65,52 +109,53 @@ async function main() {
     throw new Error(`Missing models directory at ${MODELS_DIR}`)
   }
 
-  const slugs = readdirSync(MODELS_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && /^\d{8}$/.test(entry.name))
-    .map((entry) => entry.name)
-    .sort()
-
   let skipped = 0
   let downloaded = 0
 
-  for (const slug of slugs) {
-    const modelDir = path.join(MODELS_DIR, slug)
-    const metaPath = path.join(modelDir, 'meta.json')
-    if (!existsSync(metaPath)) continue
+  for (const group of ASSET_GROUPS) {
+    const groupDir = path.join(MODELS_DIR, group.subdir)
+    if (!existsSync(groupDir)) continue
 
-    const meta = JSON.parse(readFileSync(metaPath, 'utf8'))
-    const glbDriveId = typeof meta.glbDriveId === 'string' ? meta.glbDriveId.trim() : ''
-    const outGlbPath = path.join(modelDir, `${slug}.glb`)
-    const expectedBytes = Number(meta.fileSizeBytes)
+    const slugs = readdirSync(groupDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && group.slugPattern.test(entry.name))
+      .map((entry) => entry.name)
+      .sort()
 
-    if (!force && isValidLocalGlb(outGlbPath, expectedBytes)) {
-      skipped++
-      continue
-    }
+    for (const slug of slugs) {
+      const modelDir = path.join(groupDir, slug)
+      const metaPath = path.join(modelDir, 'meta.json')
+      if (!existsSync(metaPath)) continue
 
-    if (!glbDriveId) {
-      throw new Error(`Model ${slug} is missing local GLB and meta.json has no "glbDriveId".`)
-    }
+      const meta = JSON.parse(readFileSync(metaPath, 'utf8'))
 
-    if (accessToken) {
-      const bytes = await downloadFromDriveApi(glbDriveId, outGlbPath, accessToken)
-      console.log(
-        `  Downloaded ${slug}.glb (${(bytes / (1024 * 1024)).toFixed(2)} MB) via Drive API`,
-      )
-      downloaded++
-    } else if (useCli) {
-      execFileSync('gdrive', ['readonly', 'download', glbDriveId, '--out', outGlbPath], {
-        stdio: 'inherit',
-      })
-      const bytes = validateGlbFile(outGlbPath, outGlbPath)
-      console.log(
-        `  Downloaded ${slug}.glb (${(bytes / (1024 * 1024)).toFixed(2)} MB) via gdrive CLI`,
-      )
-      downloaded++
-    } else {
-      throw new Error(
-        `Cannot download ${slug}.glb (${glbDriveId}): set GDRIVE_ACCESS_TOKEN (CI WIF) or connect the gdrive CLI locally.`,
-      )
+      if (group.tiered) {
+        for (const tier of BUILDING_LOD_TIERS) {
+          const tierMeta = meta?.lods?.[tier]
+          const result = await syncSingleGlb({
+            label: `${group.subdir}/${slug}.${tier}.glb`,
+            glbDriveId: typeof tierMeta?.glbDriveId === 'string' ? tierMeta.glbDriveId.trim() : '',
+            outGlbPath: path.join(modelDir, `${slug}.${tier}.glb`),
+            expectedBytes: Number(tierMeta?.fileSizeBytes),
+            force,
+            accessToken,
+            useCli,
+          })
+          if (result === 'downloaded') downloaded++
+          else skipped++
+        }
+      } else {
+        const result = await syncSingleGlb({
+          label: `${group.subdir}/${slug}.glb`,
+          glbDriveId: typeof meta.glbDriveId === 'string' ? meta.glbDriveId.trim() : '',
+          outGlbPath: path.join(modelDir, `${slug}.glb`),
+          expectedBytes: Number(meta.fileSizeBytes),
+          force,
+          accessToken,
+          useCli,
+        })
+        if (result === 'downloaded') downloaded++
+        else skipped++
+      }
     }
   }
 
