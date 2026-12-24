@@ -17,14 +17,13 @@ Run and confirm `0` warnings/errors (`pnpm validate:models` green):
 pnpm format && pnpm check && pnpm build
 ```
 
-## 2. Gate #3 — Live Interactive Preview
+## 2. Gate #3 — Interactive Preview
 
-Verify interactively before Drive upload (never substitute static 3D screenshots). On remote VMs where the user cannot reach `localhost`, deliver a standalone interactive `.html` artifact in the side pane.
+Verify interactively before Drive upload (never static 3D screenshots; on remote VMs, use a standalone `.html` artifact).
 
-- **Characters**: Grip contact, shield clearance, and motion stability across `T-Pose`, `Idle_1`, `Attack_1`, `Skill_1`, `Hit_1`, plus `High` / `Medium` / `Low`, `Wireframe`, and `Skeleton`.
-- **Buildings**: Consistent scale & ground seating across `High` (`*.high.glb`), `Medium` (`*.medium.glb`), and `Low` (`*.low.glb`), plus `Winter Snow`, `Outer Courtyard`, and `Wireframe`.
-
-**Wait for explicit user approval** before uploading to Google Drive.
+- **Characters**: Grip/clearance/motion across `T-Pose`, `Idle_1`, `Attack_1`, `Skill_1`, `Hit_1`, plus `High` / `Medium` / `Low`, `Wireframe`, `Skeleton`.
+- **Buildings**: Consistent scale/grounding across `High` (`*.high.glb`), `Medium` (`*.medium.glb`), `Low` (`*.low.glb`), plus `Winter Snow`, `Outer Courtyard`, `Wireframe`.
+- **Autonomous (`deliver-asset`)**: Proceed to Drive upload and Ready PR once checks pass (`0` errors). **Standalone**: Wait for user approval before upload.
 
 ## 3. Upload to Google Drive (Restricted / Private)
 
