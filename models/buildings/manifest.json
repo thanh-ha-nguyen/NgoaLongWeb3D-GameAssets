@@ -80,8 +80,8 @@
   {
     "id": "farmland",
     "buildingId": "farmland",
-    "nameVi": "Ruộng Đất",
-    "nameEn": "Farmland",
+    "nameVi": "Ruộng",
+    "nameEn": "Farmland & Watermill",
     "titleVi": "Nông Trại Lương Thảo",
     "titleEn": "Imperial Grain Farmland",
     "footprint": [4.4, 3],
