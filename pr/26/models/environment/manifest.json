@@ -39,13 +39,91 @@
     }
   },
   {
+    "id": "cliffs-and-karst",
+    "kitId": "cliffs-and-karst",
+    "nameVi": "Vách Núi & Đá Karst",
+    "nameEn": "Cliffs & Karst Kit",
+    "titleVi": "Núi Đá Vôi & Hang Động",
+    "titleEn": "Karst Cliffs & Cave Grotto",
+    "footprint": [50, 24],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1GCFj0aRw_VA9qSnke3W-QqU-j4kOyKPZ",
+    "lods": {
+      "high": {
+        "glbPath": "/models/environment/cliffs-and-karst/cliffs-and-karst.high.glb",
+        "relativeGlbPath": "models/environment/cliffs-and-karst/cliffs-and-karst.high.glb",
+        "glbDriveId": "1O-M6dWcdsah9y69K-rkI6kAHdGRyJJdi",
+        "fileSizeBytes": 2228028,
+        "vertices": 42269,
+        "triangles": 28049
+      },
+      "medium": {
+        "glbPath": "/models/environment/cliffs-and-karst/cliffs-and-karst.medium.glb",
+        "relativeGlbPath": "models/environment/cliffs-and-karst/cliffs-and-karst.medium.glb",
+        "glbDriveId": "15koM0aRqYVSAwH18TkVNxNe8lp9FYvUh",
+        "fileSizeBytes": 533836,
+        "vertices": 17442,
+        "triangles": 12538
+      },
+      "low": {
+        "glbPath": "/models/environment/cliffs-and-karst/cliffs-and-karst.low.glb",
+        "relativeGlbPath": "models/environment/cliffs-and-karst/cliffs-and-karst.low.glb",
+        "glbDriveId": "1QRpRFKkeCW0dRnPSsCQh7pUi88nQ2884",
+        "fileSizeBytes": 198892,
+        "vertices": 7459,
+        "triangles": 4821
+      }
+    }
+  },
+  {
+    "id": "courtyard-landmarks",
+    "kitId": "courtyard-landmarks",
+    "nameVi": "Điểm Nhấn Nội Thành",
+    "nameEn": "Courtyard Landmarks Kit",
+    "titleVi": "Quảng Trường & Nhật Quỹ",
+    "titleEn": "Plazas & Sundial",
+    "footprint": [24.9, 10.2],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1BV0uiqpxlamlCMlVYHzg6r9ds2fg3prm",
+    "lods": {
+      "high": {
+        "glbPath": "/models/environment/courtyard-landmarks/courtyard-landmarks.high.glb",
+        "relativeGlbPath": "models/environment/courtyard-landmarks/courtyard-landmarks.high.glb",
+        "glbDriveId": "1Cn007P--8VkPlwDarHkSYVfZgSaFLL5Z",
+        "fileSizeBytes": 1113680,
+        "vertices": 29380,
+        "triangles": 15523
+      },
+      "medium": {
+        "glbPath": "/models/environment/courtyard-landmarks/courtyard-landmarks.medium.glb",
+        "relativeGlbPath": "models/environment/courtyard-landmarks/courtyard-landmarks.medium.glb",
+        "glbDriveId": "1NgoQXqm7osTFNLqOOh_swIOHSlrj9P3f",
+        "fileSizeBytes": 423904,
+        "vertices": 14748,
+        "triangles": 8579
+      },
+      "low": {
+        "glbPath": "/models/environment/courtyard-landmarks/courtyard-landmarks.low.glb",
+        "relativeGlbPath": "models/environment/courtyard-landmarks/courtyard-landmarks.low.glb",
+        "glbDriveId": "1kMA0mLYWrVb3J1HLpcO8Jsx_S5o4bvYX",
+        "fileSizeBytes": 183048,
+        "vertices": 5472,
+        "triangles": 3649
+      }
+    }
+  },
+  {
     "id": "seasonal-trees-kit",
     "kitId": "seasonal-trees-kit",
-    "nameVi": "Bộ Cây Bốn Mùa",
+    "nameVi": "Cây Bốn Mùa",
     "nameEn": "Seasonal Trees Kit",
-    "titleVi": "Hoa Anh Đào & Tán Cây",
-    "titleEn": "Blossoms & Canopies",
-    "footprint": [14.6, 4.3],
+    "titleVi": "Anh Đào, Hè, Thu & Liễu Rủ",
+    "titleEn": "Cherry, Summer, Maple & Willow",
+    "footprint": [14, 4],
     "hasSnow": true,
     "hasCourtyard": false,
     "parts": ["Core", "SnowCore"],
@@ -55,25 +133,25 @@
         "glbPath": "/models/environment/seasonal-trees-kit/seasonal-trees-kit.high.glb",
         "relativeGlbPath": "models/environment/seasonal-trees-kit/seasonal-trees-kit.high.glb",
         "glbDriveId": "12mYLOMkQ307WpTZgJlurOYBUA4GBz4hi",
-        "fileSizeBytes": 2554816,
-        "vertices": 52533,
-        "triangles": 29061
+        "fileSizeBytes": 1754720,
+        "vertices": 42567,
+        "triangles": 25452
       },
       "medium": {
         "glbPath": "/models/environment/seasonal-trees-kit/seasonal-trees-kit.medium.glb",
         "relativeGlbPath": "models/environment/seasonal-trees-kit/seasonal-trees-kit.medium.glb",
         "glbDriveId": "1NvA8Nny_qv6W3RZa53C-buPf_kH9e5C8",
-        "fileSizeBytes": 728856,
-        "vertices": 20861,
-        "triangles": 13465
+        "fileSizeBytes": 562192,
+        "vertices": 18552,
+        "triangles": 12473
       },
       "low": {
         "glbPath": "/models/environment/seasonal-trees-kit/seasonal-trees-kit.low.glb",
         "relativeGlbPath": "models/environment/seasonal-trees-kit/seasonal-trees-kit.low.glb",
         "glbDriveId": "1gJirwZu-myM60ZowjiLDb9EBNiIK5d4g",
-        "fileSizeBytes": 322936,
-        "vertices": 9152,
-        "triangles": 5155
+        "fileSizeBytes": 183408,
+        "vertices": 8307,
+        "triangles": 4729
       }
     }
   },
