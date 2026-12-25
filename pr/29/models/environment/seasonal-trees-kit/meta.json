@@ -1,0 +1,34 @@
+{
+  "id": "seasonal-trees-kit",
+  "kitId": "seasonal-trees-kit",
+  "nameVi": "Cây Bốn Mùa",
+  "nameEn": "Seasonal Trees Kit",
+  "titleVi": "Anh Đào, Hè, Thu & Liễu Rủ",
+  "titleEn": "Cherry, Summer, Maple & Willow",
+  "footprint": [14, 4],
+  "credits": 20,
+  "blendDriveId": "1sxTNSRkNzO-Ui95qFQ_j9QFTaAnkVp1z",
+  "hasSnow": true,
+  "hasCourtyard": false,
+  "parts": ["Core", "SnowCore"],
+  "lods": {
+    "high": {
+      "glbDriveId": "12mYLOMkQ307WpTZgJlurOYBUA4GBz4hi",
+      "fileSizeBytes": 1754720,
+      "vertices": 42567,
+      "triangles": 25452
+    },
+    "medium": {
+      "glbDriveId": "1NvA8Nny_qv6W3RZa53C-buPf_kH9e5C8",
+      "fileSizeBytes": 562192,
+      "vertices": 18552,
+      "triangles": 12473
+    },
+    "low": {
+      "glbDriveId": "1gJirwZu-myM60ZowjiLDb9EBNiIK5d4g",
+      "fileSizeBytes": 183408,
+      "vertices": 8307,
+      "triangles": 4729
+    }
+  }
+}
