@@ -1,0 +1,34 @@
+{
+  "id": "general-statue",
+  "buildingId": "general-statue",
+  "nameVi": "Tướng Đài",
+  "nameEn": "General's Dais",
+  "titleVi": "Tượng Đài Danh Tướng",
+  "titleEn": "Imperial General Statue",
+  "footprint": [1.72, 1.8],
+  "credits": 20,
+  "hasSnow": true,
+  "hasCourtyard": false,
+  "parts": ["Core", "SnowCore"],
+  "lods": {
+    "high": {
+      "fileSizeBytes": 1719792,
+      "vertices": 32463,
+      "triangles": 16326,
+      "glbDriveId": "1XfiSLlne5bvfdzSgK6gkWdRNwEoKBBxt"
+    },
+    "medium": {
+      "fileSizeBytes": 538472,
+      "vertices": 12289,
+      "triangles": 7494,
+      "glbDriveId": "1LSd7zWLkccPzvDD8y7ZQJe5VMDxQTsnO"
+    },
+    "low": {
+      "fileSizeBytes": 169084,
+      "vertices": 4406,
+      "triangles": 2839,
+      "glbDriveId": "1rXlPpsx1T2WNEWt0R-4tRLmZ92nAsaQk"
+    }
+  },
+  "blendDriveId": "1PpaUXetuM5SWct3ZZJTJlPQWq_nn3g2z"
+}

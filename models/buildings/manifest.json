@@ -195,6 +195,45 @@
     }
   },
   {
+    "id": "general-statue",
+    "buildingId": "general-statue",
+    "nameVi": "Tướng Đài",
+    "nameEn": "General's Dais",
+    "titleVi": "Tượng Đài Danh Tướng",
+    "titleEn": "Imperial General Statue",
+    "footprint": [1.72, 1.8],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1PpaUXetuM5SWct3ZZJTJlPQWq_nn3g2z",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/general-statue/general-statue.high.glb",
+        "relativeGlbPath": "models/buildings/general-statue/general-statue.high.glb",
+        "glbDriveId": "1XfiSLlne5bvfdzSgK6gkWdRNwEoKBBxt",
+        "fileSizeBytes": 1719792,
+        "vertices": 32463,
+        "triangles": 16326
+      },
+      "medium": {
+        "glbPath": "/models/buildings/general-statue/general-statue.medium.glb",
+        "relativeGlbPath": "models/buildings/general-statue/general-statue.medium.glb",
+        "glbDriveId": "1LSd7zWLkccPzvDD8y7ZQJe5VMDxQTsnO",
+        "fileSizeBytes": 538472,
+        "vertices": 12289,
+        "triangles": 7494
+      },
+      "low": {
+        "glbPath": "/models/buildings/general-statue/general-statue.low.glb",
+        "relativeGlbPath": "models/buildings/general-statue/general-statue.low.glb",
+        "glbDriveId": "1rXlPpsx1T2WNEWt0R-4tRLmZ92nAsaQk",
+        "fileSizeBytes": 169084,
+        "vertices": 4406,
+        "triangles": 2839
+      }
+    }
+  },
+  {
     "id": "harbor",
     "buildingId": "harbor",
     "nameVi": "Hải Cảng",
