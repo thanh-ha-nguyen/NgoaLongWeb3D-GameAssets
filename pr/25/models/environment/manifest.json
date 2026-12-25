@@ -41,11 +41,11 @@
   {
     "id": "cliffs-and-karst",
     "kitId": "cliffs-and-karst",
-    "nameVi": "Vách Đá & Núi Karst",
-    "nameEn": "Cliffs and Karst Kit",
-    "titleVi": "Núi Đá Phía Bắc",
-    "titleEn": "Northern Karst Peaks",
-    "footprint": [54.3, 30],
+    "nameVi": "Vách Núi & Đá Karst",
+    "nameEn": "Cliffs & Karst Kit",
+    "titleVi": "Núi Đá Vôi & Hang Động",
+    "titleEn": "Karst Cliffs & Cave Grotto",
+    "footprint": [50, 24],
     "hasSnow": true,
     "hasCourtyard": false,
     "parts": ["Core", "SnowCore"],
@@ -55,25 +55,64 @@
         "glbPath": "/models/environment/cliffs-and-karst/cliffs-and-karst.high.glb",
         "relativeGlbPath": "models/environment/cliffs-and-karst/cliffs-and-karst.high.glb",
         "glbDriveId": "1O-M6dWcdsah9y69K-rkI6kAHdGRyJJdi",
-        "fileSizeBytes": 2913372,
-        "vertices": 58749,
-        "triangles": 34054
+        "fileSizeBytes": 2228028,
+        "vertices": 42269,
+        "triangles": 28049
       },
       "medium": {
         "glbPath": "/models/environment/cliffs-and-karst/cliffs-and-karst.medium.glb",
         "relativeGlbPath": "models/environment/cliffs-and-karst/cliffs-and-karst.medium.glb",
         "glbDriveId": "15koM0aRqYVSAwH18TkVNxNe8lp9FYvUh",
-        "fileSizeBytes": 770876,
-        "vertices": 26312,
-        "triangles": 16003
+        "fileSizeBytes": 533836,
+        "vertices": 17442,
+        "triangles": 12538
       },
       "low": {
         "glbPath": "/models/environment/cliffs-and-karst/cliffs-and-karst.low.glb",
         "relativeGlbPath": "models/environment/cliffs-and-karst/cliffs-and-karst.low.glb",
         "glbDriveId": "1QRpRFKkeCW0dRnPSsCQh7pUi88nQ2884",
-        "fileSizeBytes": 346040,
-        "vertices": 10514,
-        "triangles": 5951
+        "fileSizeBytes": 198892,
+        "vertices": 7459,
+        "triangles": 4821
+      }
+    }
+  },
+  {
+    "id": "courtyard-landmarks",
+    "kitId": "courtyard-landmarks",
+    "nameVi": "Điểm Nhấn Nội Thành",
+    "nameEn": "Courtyard Landmarks Kit",
+    "titleVi": "Quảng Trường & Nhật Quỹ",
+    "titleEn": "Plazas & Sundial",
+    "footprint": [24.9, 10.2],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1BV0uiqpxlamlCMlVYHzg6r9ds2fg3prm",
+    "lods": {
+      "high": {
+        "glbPath": "/models/environment/courtyard-landmarks/courtyard-landmarks.high.glb",
+        "relativeGlbPath": "models/environment/courtyard-landmarks/courtyard-landmarks.high.glb",
+        "glbDriveId": "1Cn007P--8VkPlwDarHkSYVfZgSaFLL5Z",
+        "fileSizeBytes": 1113680,
+        "vertices": 29380,
+        "triangles": 15523
+      },
+      "medium": {
+        "glbPath": "/models/environment/courtyard-landmarks/courtyard-landmarks.medium.glb",
+        "relativeGlbPath": "models/environment/courtyard-landmarks/courtyard-landmarks.medium.glb",
+        "glbDriveId": "1NgoQXqm7osTFNLqOOh_swIOHSlrj9P3f",
+        "fileSizeBytes": 423904,
+        "vertices": 14748,
+        "triangles": 8579
+      },
+      "low": {
+        "glbPath": "/models/environment/courtyard-landmarks/courtyard-landmarks.low.glb",
+        "relativeGlbPath": "models/environment/courtyard-landmarks/courtyard-landmarks.low.glb",
+        "glbDriveId": "1kMA0mLYWrVb3J1HLpcO8Jsx_S5o4bvYX",
+        "fileSizeBytes": 183048,
+        "vertices": 5472,
+        "triangles": 3649
       }
     }
   },
