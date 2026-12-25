@@ -1,11 +1,11 @@
 {
   "id": "seasonal-trees-kit",
   "kitId": "seasonal-trees-kit",
-  "nameVi": "Bộ Cây Bốn Mùa",
+  "nameVi": "Cây Bốn Mùa",
   "nameEn": "Seasonal Trees Kit",
-  "titleVi": "Hoa Anh Đào & Tán Cây",
-  "titleEn": "Blossoms & Canopies",
-  "footprint": [14.6, 4.3],
+  "titleVi": "Anh Đào, Hè, Thu & Liễu Rủ",
+  "titleEn": "Cherry, Summer, Maple & Willow",
+  "footprint": [14, 4],
   "credits": 20,
   "blendDriveId": "1sxTNSRkNzO-Ui95qFQ_j9QFTaAnkVp1z",
   "hasSnow": true,
@@ -13,22 +13,22 @@
   "parts": ["Core", "SnowCore"],
   "lods": {
     "high": {
-      "fileSizeBytes": 2554816,
-      "vertices": 52533,
-      "triangles": 29061,
-      "glbDriveId": "12mYLOMkQ307WpTZgJlurOYBUA4GBz4hi"
+      "glbDriveId": "12mYLOMkQ307WpTZgJlurOYBUA4GBz4hi",
+      "fileSizeBytes": 1754720,
+      "vertices": 42567,
+      "triangles": 25452
     },
     "medium": {
-      "fileSizeBytes": 728856,
-      "vertices": 20861,
-      "triangles": 13465,
-      "glbDriveId": "1NvA8Nny_qv6W3RZa53C-buPf_kH9e5C8"
+      "glbDriveId": "1NvA8Nny_qv6W3RZa53C-buPf_kH9e5C8",
+      "fileSizeBytes": 562192,
+      "vertices": 18552,
+      "triangles": 12473
     },
     "low": {
-      "fileSizeBytes": 322936,
-      "vertices": 9152,
-      "triangles": 5155,
-      "glbDriveId": "1gJirwZu-myM60ZowjiLDb9EBNiIK5d4g"
+      "glbDriveId": "1gJirwZu-myM60ZowjiLDb9EBNiIK5d4g",
+      "fileSizeBytes": 183408,
+      "vertices": 8307,
+      "triangles": 4729
     }
   }
 }
