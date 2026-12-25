@@ -585,6 +585,45 @@
     }
   },
   {
+    "id": "trading-hall",
+    "buildingId": "trading-hall",
+    "nameVi": "Thương Xá",
+    "nameEn": "Trading Hall",
+    "titleVi": "Hội Quán Thương Nhân",
+    "titleEn": "Merchant Guild Hall",
+    "footprint": [3.05, 2.52],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1Zzyb8wJ7r_Gm8yxO5QV48T2pHj6yP4vQ",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/trading-hall/trading-hall.high.glb",
+        "relativeGlbPath": "models/buildings/trading-hall/trading-hall.high.glb",
+        "glbDriveId": "1OB8QZs3PovSJrkq2ldhsjcpuY7B4xgJA",
+        "fileSizeBytes": 1594008,
+        "vertices": 26046,
+        "triangles": 14158
+      },
+      "medium": {
+        "glbPath": "/models/buildings/trading-hall/trading-hall.medium.glb",
+        "relativeGlbPath": "models/buildings/trading-hall/trading-hall.medium.glb",
+        "glbDriveId": "1xuiZbnrQ_Frz50cTf3P8nbbzk-kPHuI5",
+        "fileSizeBytes": 530628,
+        "vertices": 13166,
+        "triangles": 7431
+      },
+      "low": {
+        "glbPath": "/models/buildings/trading-hall/trading-hall.low.glb",
+        "relativeGlbPath": "models/buildings/trading-hall/trading-hall.low.glb",
+        "glbDriveId": "1oOYaXa0nCg493tk0Z3gB83P7fqtkS3np",
+        "fileSizeBytes": 164728,
+        "vertices": 4806,
+        "triangles": 2493
+      }
+    }
+  },
+  {
     "id": "training-ground",
     "buildingId": "training-ground",
     "nameVi": "Thao Trường",
