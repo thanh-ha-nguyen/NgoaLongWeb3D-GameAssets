@@ -1,0 +1,34 @@
+{
+  "id": "harbor",
+  "buildingId": "harbor",
+  "nameVi": "Hải Cảng",
+  "nameEn": "Maritime Harbor",
+  "titleVi": "Bến Cảng Giao Thương",
+  "titleEn": "Maritime Trade Harbor",
+  "footprint": [5, 4.84],
+  "credits": 20,
+  "hasSnow": true,
+  "hasCourtyard": false,
+  "parts": ["Core", "SnowCore"],
+  "lods": {
+    "high": {
+      "fileSizeBytes": 2080456,
+      "vertices": 26931,
+      "triangles": 14573,
+      "glbDriveId": "16atEfHLdVgnH6KWBOTl4Gn06MxXfdMwh"
+    },
+    "medium": {
+      "fileSizeBytes": 638740,
+      "vertices": 13159,
+      "triangles": 7233,
+      "glbDriveId": "1TA4N21hUmjndkve9vxcebEJqVJRVdeU1"
+    },
+    "low": {
+      "fileSizeBytes": 180672,
+      "vertices": 4607,
+      "triangles": 2256,
+      "glbDriveId": "1KHfZodDNtv6Pf6Q5d3az8sIb6mqganID"
+    }
+  },
+  "blendDriveId": "19X0J1PAzzXj6B4eL6T-LBfSTo1sxEuG5"
+}
