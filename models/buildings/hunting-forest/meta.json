@@ -1,0 +1,34 @@
+{
+  "id": "hunting-forest",
+  "buildingId": "hunting-forest",
+  "nameVi": "Rừng Săn Bắn",
+  "nameEn": "Hunting Forest",
+  "titleVi": "Rừng Săn Ngoại Thành",
+  "titleEn": "Outer Hunting Grove",
+  "footprint": [4.8, 5.03],
+  "credits": 20,
+  "hasSnow": true,
+  "hasCourtyard": false,
+  "parts": ["Core", "SnowCore"],
+  "lods": {
+    "high": {
+      "fileSizeBytes": 2095576,
+      "vertices": 32216,
+      "triangles": 16094,
+      "glbDriveId": "1Nl65oviXb-kPM_rznjM3nODHLpsVCX1d"
+    },
+    "medium": {
+      "fileSizeBytes": 538084,
+      "vertices": 12404,
+      "triangles": 7394,
+      "glbDriveId": "1FQSC9Yu3EeevX_iQVtgxT7TW7Y1-sWip"
+    },
+    "low": {
+      "fileSizeBytes": 151400,
+      "vertices": 4374,
+      "triangles": 2597,
+      "glbDriveId": "1L81NxaftbRm6MNR7OIWT-yZ6AGLJcnDR"
+    }
+  },
+  "blendDriveId": "1Y5F-YM7F3HLNwZKXcPD0ahcrZ8Yh_Rtr"
+}
