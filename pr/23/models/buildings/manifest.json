@@ -1,5 +1,44 @@
 [
   {
+    "id": "arena",
+    "buildingId": "arena",
+    "nameVi": "Đấu Trường",
+    "nameEn": "Arena",
+    "titleVi": "Lôi Đài Tỷ Võ",
+    "titleEn": "Martial Dueling Arena",
+    "footprint": [3.1, 2.28],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1uiMyJzSLezY-WCjG8uKebSjzSvm7Q8J-",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/arena/arena.high.glb",
+        "relativeGlbPath": "models/buildings/arena/arena.high.glb",
+        "glbDriveId": "1qIZbyhAtC-gSa2e8jk1EQhIQJo-jzhd0",
+        "fileSizeBytes": 1781824,
+        "vertices": 25542,
+        "triangles": 13270
+      },
+      "medium": {
+        "glbPath": "/models/buildings/arena/arena.medium.glb",
+        "relativeGlbPath": "models/buildings/arena/arena.medium.glb",
+        "glbDriveId": "1ToMF5VKk_USAMkPkmDmRXquo1ZrhYRSm",
+        "fileSizeBytes": 605000,
+        "vertices": 12921,
+        "triangles": 7386
+      },
+      "low": {
+        "glbPath": "/models/buildings/arena/arena.low.glb",
+        "relativeGlbPath": "models/buildings/arena/arena.low.glb",
+        "glbDriveId": "1cXQF04NnZfpgsHckhRCh4iuECETWcsoK",
+        "fileSizeBytes": 184380,
+        "vertices": 5024,
+        "triangles": 2703
+      }
+    }
+  },
+  {
     "id": "armory",
     "buildingId": "armory",
     "nameVi": "Cửa Hiệu",
@@ -113,6 +152,45 @@
         "fileSizeBytes": 166004,
         "vertices": 4658,
         "triangles": 2646
+      }
+    }
+  },
+  {
+    "id": "finance-office",
+    "buildingId": "finance-office",
+    "nameVi": "Tài Vụ",
+    "nameEn": "Finance Office",
+    "titleVi": "Phủ Tài Vụ",
+    "titleEn": "Imperial Finance Office",
+    "footprint": [2.4, 2],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1tZqi3v6VibLeAllkyCEYC35a2Lyxoz6x",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/finance-office/finance-office.high.glb",
+        "relativeGlbPath": "models/buildings/finance-office/finance-office.high.glb",
+        "glbDriveId": "1QiDo6j2dTLjiSnWAU9u9hLClkjEk2Ctr",
+        "fileSizeBytes": 1920340,
+        "vertices": 31231,
+        "triangles": 16700
+      },
+      "medium": {
+        "glbPath": "/models/buildings/finance-office/finance-office.medium.glb",
+        "relativeGlbPath": "models/buildings/finance-office/finance-office.medium.glb",
+        "glbDriveId": "1u33HlYDBVPAd0sMWKD-qXoX3qdCOkudx",
+        "fileSizeBytes": 614028,
+        "vertices": 12573,
+        "triangles": 7499
+      },
+      "low": {
+        "glbPath": "/models/buildings/finance-office/finance-office.low.glb",
+        "relativeGlbPath": "models/buildings/finance-office/finance-office.low.glb",
+        "glbDriveId": "1zhwkl0RCiXUwoTIqQuEI2yzukE0924M8",
+        "fileSizeBytes": 191068,
+        "vertices": 4663,
+        "triangles": 2680
       }
     }
   },
@@ -347,6 +425,45 @@
         "fileSizeBytes": 226120,
         "vertices": 7829,
         "triangles": 4057
+      }
+    }
+  },
+  {
+    "id": "workshop",
+    "buildingId": "workshop",
+    "nameVi": "Xưởng",
+    "nameEn": "Artisan Workshop",
+    "titleVi": "Xưởng Chế Tạo",
+    "titleEn": "Artisan Craft Workshop",
+    "footprint": [3.1, 1.67],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1Ke3p2rqXDWzXTnp1n4M6XzkxsDkCOhXG",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/workshop/workshop.high.glb",
+        "relativeGlbPath": "models/buildings/workshop/workshop.high.glb",
+        "glbDriveId": "1JfkodniarRApOmzRDbH5P-4stvBfWIDr",
+        "fileSizeBytes": 1687644,
+        "vertices": 28527,
+        "triangles": 15043
+      },
+      "medium": {
+        "glbPath": "/models/buildings/workshop/workshop.medium.glb",
+        "relativeGlbPath": "models/buildings/workshop/workshop.medium.glb",
+        "glbDriveId": "1UxhR6alNaxjBWyLAndNKUCUgVTtjmseT",
+        "fileSizeBytes": 514524,
+        "vertices": 12911,
+        "triangles": 7464
+      },
+      "low": {
+        "glbPath": "/models/buildings/workshop/workshop.low.glb",
+        "relativeGlbPath": "models/buildings/workshop/workshop.low.glb",
+        "glbDriveId": "14trjJrG3-SziKid3uw13IeRiJWQ4d1SV",
+        "fileSizeBytes": 159400,
+        "vertices": 4889,
+        "triangles": 2731
       }
     }
   }
