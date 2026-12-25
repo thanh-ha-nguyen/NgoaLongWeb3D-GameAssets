@@ -1,0 +1,34 @@
+{
+  "id": "manor",
+  "buildingId": "manor",
+  "nameVi": "Dinh Phủ",
+  "nameEn": "Scenic Manor",
+  "titleVi": "Biệt Phủ Sơn Thủy",
+  "titleEn": "Lakeside Scenic Estate",
+  "footprint": [5.2, 4.63],
+  "credits": 20,
+  "hasSnow": true,
+  "hasCourtyard": false,
+  "parts": ["Core", "SnowCore"],
+  "lods": {
+    "high": {
+      "fileSizeBytes": 2361264,
+      "vertices": 30878,
+      "triangles": 15204,
+      "glbDriveId": "1lLhOpNwEEPe_hBkzvzeGHDN8zLOwGUdb"
+    },
+    "medium": {
+      "fileSizeBytes": 674616,
+      "vertices": 13162,
+      "triangles": 7150,
+      "glbDriveId": "1ML8PSADbDH3cpB_Xf4dkmiD9vXC9vGaS"
+    },
+    "low": {
+      "fileSizeBytes": 188012,
+      "vertices": 4689,
+      "triangles": 2480,
+      "glbDriveId": "19b469kjfow8stzmu_Re4SNYJ2z5nHeQ-"
+    }
+  },
+  "blendDriveId": "1TYq5DqaXNxmDc4lW2MFdSwcD7ZaVUJmO"
+}
