@@ -1,5 +1,44 @@
 [
   {
+    "id": "arena",
+    "buildingId": "arena",
+    "nameVi": "Đấu Trường",
+    "nameEn": "Arena",
+    "titleVi": "Lôi Đài Tỷ Võ",
+    "titleEn": "Martial Dueling Arena",
+    "footprint": [3.1, 2.28],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1uiMyJzSLezY-WCjG8uKebSjzSvm7Q8J-",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/arena/arena.high.glb",
+        "relativeGlbPath": "models/buildings/arena/arena.high.glb",
+        "glbDriveId": "1qIZbyhAtC-gSa2e8jk1EQhIQJo-jzhd0",
+        "fileSizeBytes": 1781824,
+        "vertices": 25542,
+        "triangles": 13270
+      },
+      "medium": {
+        "glbPath": "/models/buildings/arena/arena.medium.glb",
+        "relativeGlbPath": "models/buildings/arena/arena.medium.glb",
+        "glbDriveId": "1ToMF5VKk_USAMkPkmDmRXquo1ZrhYRSm",
+        "fileSizeBytes": 605000,
+        "vertices": 12921,
+        "triangles": 7386
+      },
+      "low": {
+        "glbPath": "/models/buildings/arena/arena.low.glb",
+        "relativeGlbPath": "models/buildings/arena/arena.low.glb",
+        "glbDriveId": "1cXQF04NnZfpgsHckhRCh4iuECETWcsoK",
+        "fileSizeBytes": 184380,
+        "vertices": 5024,
+        "triangles": 2703
+      }
+    }
+  },
+  {
     "id": "armory",
     "buildingId": "armory",
     "nameVi": "Cửa Hiệu",
