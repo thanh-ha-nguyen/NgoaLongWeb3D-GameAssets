@@ -1,5 +1,44 @@
 [
   {
+    "id": "arena",
+    "buildingId": "arena",
+    "nameVi": "Đấu Trường",
+    "nameEn": "Arena",
+    "titleVi": "Lôi Đài Tỷ Võ",
+    "titleEn": "Martial Dueling Arena",
+    "footprint": [3.1, 2.28],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1uiMyJzSLezY-WCjG8uKebSjzSvm7Q8J-",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/arena/arena.high.glb",
+        "relativeGlbPath": "models/buildings/arena/arena.high.glb",
+        "glbDriveId": "1qIZbyhAtC-gSa2e8jk1EQhIQJo-jzhd0",
+        "fileSizeBytes": 1781824,
+        "vertices": 25542,
+        "triangles": 13270
+      },
+      "medium": {
+        "glbPath": "/models/buildings/arena/arena.medium.glb",
+        "relativeGlbPath": "models/buildings/arena/arena.medium.glb",
+        "glbDriveId": "1ToMF5VKk_USAMkPkmDmRXquo1ZrhYRSm",
+        "fileSizeBytes": 605000,
+        "vertices": 12921,
+        "triangles": 7386
+      },
+      "low": {
+        "glbPath": "/models/buildings/arena/arena.low.glb",
+        "relativeGlbPath": "models/buildings/arena/arena.low.glb",
+        "glbDriveId": "1cXQF04NnZfpgsHckhRCh4iuECETWcsoK",
+        "fileSizeBytes": 184380,
+        "vertices": 5024,
+        "triangles": 2703
+      }
+    }
+  },
+  {
     "id": "armory",
     "buildingId": "armory",
     "nameVi": "Cửa Hiệu",
@@ -74,6 +113,45 @@
         "fileSizeBytes": 164432,
         "vertices": 5282,
         "triangles": 2463
+      }
+    }
+  },
+  {
+    "id": "finance-office",
+    "buildingId": "finance-office",
+    "nameVi": "Tài Vụ",
+    "nameEn": "Finance Office",
+    "titleVi": "Phủ Tài Vụ",
+    "titleEn": "Imperial Finance Office",
+    "footprint": [2.4, 2],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1tZqi3v6VibLeAllkyCEYC35a2Lyxoz6x",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/finance-office/finance-office.high.glb",
+        "relativeGlbPath": "models/buildings/finance-office/finance-office.high.glb",
+        "glbDriveId": "1QiDo6j2dTLjiSnWAU9u9hLClkjEk2Ctr",
+        "fileSizeBytes": 1920340,
+        "vertices": 31231,
+        "triangles": 16700
+      },
+      "medium": {
+        "glbPath": "/models/buildings/finance-office/finance-office.medium.glb",
+        "relativeGlbPath": "models/buildings/finance-office/finance-office.medium.glb",
+        "glbDriveId": "1u33HlYDBVPAd0sMWKD-qXoX3qdCOkudx",
+        "fileSizeBytes": 614028,
+        "vertices": 12573,
+        "triangles": 7499
+      },
+      "low": {
+        "glbPath": "/models/buildings/finance-office/finance-office.low.glb",
+        "relativeGlbPath": "models/buildings/finance-office/finance-office.low.glb",
+        "glbDriveId": "1zhwkl0RCiXUwoTIqQuEI2yzukE0924M8",
+        "fileSizeBytes": 191068,
+        "vertices": 4663,
+        "triangles": 2680
       }
     }
   },
@@ -269,6 +347,45 @@
         "fileSizeBytes": 172556,
         "vertices": 5130,
         "triangles": 2590
+      }
+    }
+  },
+  {
+    "id": "training-ground",
+    "buildingId": "training-ground",
+    "nameVi": "Thao Trường",
+    "nameEn": "Training Ground",
+    "titleVi": "Võ Tướng & Trận Pháp",
+    "titleEn": "Generals & Formations",
+    "footprint": [3.2, 2.95],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1Ce6LtD2lhYtMPfkmsyebQzjbzSYwb-lc",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/training-ground/training-ground.high.glb",
+        "relativeGlbPath": "models/buildings/training-ground/training-ground.high.glb",
+        "glbDriveId": "1VHewv6V7OhLx4lrTT0Y3r6FLZqN8InYE",
+        "fileSizeBytes": 2076704,
+        "vertices": 37169,
+        "triangles": 19603
+      },
+      "medium": {
+        "glbPath": "/models/buildings/training-ground/training-ground.medium.glb",
+        "relativeGlbPath": "models/buildings/training-ground/training-ground.medium.glb",
+        "glbDriveId": "1_aJLzYMwFZaPef4WGRx_rbEJAkc3cXVF",
+        "fileSizeBytes": 681112,
+        "vertices": 17773,
+        "triangles": 9737
+      },
+      "low": {
+        "glbPath": "/models/buildings/training-ground/training-ground.low.glb",
+        "relativeGlbPath": "models/buildings/training-ground/training-ground.low.glb",
+        "glbDriveId": "1Re1C7nWMtQklxhg46DGAHt65C-EAslo3",
+        "fileSizeBytes": 226120,
+        "vertices": 7829,
+        "triangles": 4057
       }
     }
   }
