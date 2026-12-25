@@ -663,6 +663,45 @@
     }
   },
   {
+    "id": "treasury",
+    "buildingId": "treasury",
+    "nameVi": "Tiền Trang",
+    "nameEn": "Treasury",
+    "titleVi": "Kho Bạc Triều Đình",
+    "titleEn": "Imperial Treasury",
+    "footprint": [2.95, 2.33],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1bgrEbQe3qrih5GNY9ySuaRKXWdMmiHPa",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/treasury/treasury.high.glb",
+        "relativeGlbPath": "models/buildings/treasury/treasury.high.glb",
+        "glbDriveId": "124tiyjPzsir2bms3foGJFSyQHa0YMcl6",
+        "fileSizeBytes": 1679460,
+        "vertices": 27446,
+        "triangles": 14641
+      },
+      "medium": {
+        "glbPath": "/models/buildings/treasury/treasury.medium.glb",
+        "relativeGlbPath": "models/buildings/treasury/treasury.medium.glb",
+        "glbDriveId": "19gzTXwx_soWbSNepKagT0x2sVA_4P5ch",
+        "fileSizeBytes": 567964,
+        "vertices": 13020,
+        "triangles": 7483
+      },
+      "low": {
+        "glbPath": "/models/buildings/treasury/treasury.low.glb",
+        "relativeGlbPath": "models/buildings/treasury/treasury.low.glb",
+        "glbDriveId": "1vIVp-QEI2toRdqUGcB6yRpOEmhx46xjQ",
+        "fileSizeBytes": 168872,
+        "vertices": 4567,
+        "triangles": 2541
+      }
+    }
+  },
+  {
     "id": "trial-tower",
     "buildingId": "trial-tower",
     "nameVi": "Tháp Thí Luyện",
