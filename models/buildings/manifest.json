@@ -351,6 +351,45 @@
     }
   },
   {
+    "id": "manor",
+    "buildingId": "manor",
+    "nameVi": "Dinh Phủ",
+    "nameEn": "Scenic Manor",
+    "titleVi": "Biệt Phủ Sơn Thủy",
+    "titleEn": "Lakeside Scenic Estate",
+    "footprint": [5.2, 4.63],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1TYq5DqaXNxmDc4lW2MFdSwcD7ZaVUJmO",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/manor/manor.high.glb",
+        "relativeGlbPath": "models/buildings/manor/manor.high.glb",
+        "glbDriveId": "1lLhOpNwEEPe_hBkzvzeGHDN8zLOwGUdb",
+        "fileSizeBytes": 2361264,
+        "vertices": 30878,
+        "triangles": 15204
+      },
+      "medium": {
+        "glbPath": "/models/buildings/manor/manor.medium.glb",
+        "relativeGlbPath": "models/buildings/manor/manor.medium.glb",
+        "glbDriveId": "1ML8PSADbDH3cpB_Xf4dkmiD9vXC9vGaS",
+        "fileSizeBytes": 674616,
+        "vertices": 13162,
+        "triangles": 7150
+      },
+      "low": {
+        "glbPath": "/models/buildings/manor/manor.low.glb",
+        "relativeGlbPath": "models/buildings/manor/manor.low.glb",
+        "glbDriveId": "19b469kjfow8stzmu_Re4SNYJ2z5nHeQ-",
+        "fileSizeBytes": 188012,
+        "vertices": 4689,
+        "triangles": 2480
+      }
+    }
+  },
+  {
     "id": "market",
     "buildingId": "market",
     "nameVi": "Chợ",
@@ -425,6 +464,45 @@
         "fileSizeBytes": 177800,
         "vertices": 5214,
         "triangles": 2665
+      }
+    }
+  },
+  {
+    "id": "residences",
+    "buildingId": "residences",
+    "nameVi": "Cư Dân",
+    "nameEn": "Civilian Residence",
+    "titleVi": "Dân Cư Thành Thị",
+    "titleEn": "Citizen Housing",
+    "footprint": [2.9, 2.44],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1Ig45U2gsl37229BTnxlvgOrLoQiHoAZ6",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/residences/residences.high.glb",
+        "relativeGlbPath": "models/buildings/residences/residences.high.glb",
+        "glbDriveId": "1bWR79jKFXUErOP_DKTeBSgNAvEg6LYyw",
+        "fileSizeBytes": 1742900,
+        "vertices": 30321,
+        "triangles": 16028
+      },
+      "medium": {
+        "glbPath": "/models/buildings/residences/residences.medium.glb",
+        "relativeGlbPath": "models/buildings/residences/residences.medium.glb",
+        "glbDriveId": "1jvW1ckjNUi6F6SX6udNR_AQZ7Xr-zO4E",
+        "fileSizeBytes": 560092,
+        "vertices": 13331,
+        "triangles": 7410
+      },
+      "low": {
+        "glbPath": "/models/buildings/residences/residences.low.glb",
+        "relativeGlbPath": "models/buildings/residences/residences.low.glb",
+        "glbDriveId": "1bkZNEeQug799kjZBCE5M5_1huRsTrbdi",
+        "fileSizeBytes": 177144,
+        "vertices": 4807,
+        "triangles": 2459
       }
     }
   },
