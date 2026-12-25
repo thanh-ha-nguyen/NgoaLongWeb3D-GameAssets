@@ -78,6 +78,45 @@
     }
   },
   {
+    "id": "finance-office",
+    "buildingId": "finance-office",
+    "nameVi": "Tài Vụ",
+    "nameEn": "Finance Office",
+    "titleVi": "Phủ Tài Vụ",
+    "titleEn": "Imperial Finance Office",
+    "footprint": [2.4, 2],
+    "hasSnow": true,
+    "hasCourtyard": false,
+    "parts": ["Core", "SnowCore"],
+    "blendDriveId": "1tZqi3v6VibLeAllkyCEYC35a2Lyxoz6x",
+    "lods": {
+      "high": {
+        "glbPath": "/models/buildings/finance-office/finance-office.high.glb",
+        "relativeGlbPath": "models/buildings/finance-office/finance-office.high.glb",
+        "glbDriveId": "1QiDo6j2dTLjiSnWAU9u9hLClkjEk2Ctr",
+        "fileSizeBytes": 1920340,
+        "vertices": 31231,
+        "triangles": 16700
+      },
+      "medium": {
+        "glbPath": "/models/buildings/finance-office/finance-office.medium.glb",
+        "relativeGlbPath": "models/buildings/finance-office/finance-office.medium.glb",
+        "glbDriveId": "1u33HlYDBVPAd0sMWKD-qXoX3qdCOkudx",
+        "fileSizeBytes": 614028,
+        "vertices": 12573,
+        "triangles": 7499
+      },
+      "low": {
+        "glbPath": "/models/buildings/finance-office/finance-office.low.glb",
+        "relativeGlbPath": "models/buildings/finance-office/finance-office.low.glb",
+        "glbDriveId": "1zhwkl0RCiXUwoTIqQuEI2yzukE0924M8",
+        "fileSizeBytes": 191068,
+        "vertices": 4663,
+        "triangles": 2680
+      }
+    }
+  },
+  {
     "id": "main-hall",
     "buildingId": "main-hall",
     "nameVi": "Thành Chính",
